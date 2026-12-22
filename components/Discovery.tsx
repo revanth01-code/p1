@@ -1,6 +1,6 @@
 "use client";
 import { motion, MotionConfig } from "motion/react";
-import { ViewTransition } from "react";
+import { artworkStyle } from "./artwork";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, Eye } from "lucide-react";
@@ -36,31 +36,25 @@ export function Discovery() {
         <span className="eyebrow">Care directory</span>
         <h2 className="chapter">Our services</h2>
         <div className="discover" ref={root}>
-          <ViewTransition
-            name={"art-" + (active + 1)}
-            share="morph"
-            default="none"
-          >
-            <div className="preview">
-              {services.map((p, i) => (
-                <Image
-                  key={p.id}
-                  className={active === i ? "chosen" : ""}
-                  src={"/care" + i + ".webp"}
-                  width={506}
-                  height={506}
-                  alt=""
-                />
+          <div className="preview" style={artworkStyle(services[active].id)}>
+            {services.map((p, i) => (
+              <Image
+                key={p.id}
+                className={active === i ? "chosen" : ""}
+                src={"/care" + i + ".webp"}
+                width={506}
+                height={506}
+                alt=""
+              />
+            ))}
+            <span>{services[active].label}</span>
+            <p key={active}>{editorial[services[active].id]}</p>
+            <div className="meter" aria-hidden>
+              {services.map((p, j) => (
+                <i className={j <= active ? "filled" : ""} key={p.id} />
               ))}
-              <span>{services[active].label}</span>
-              <p key={active}>{editorial[services[active].id]}</p>
-              <div className="meter" aria-hidden>
-                {services.map((p, j) => (
-                  <i className={j <= active ? "filled" : ""} key={p.id} />
-                ))}
-              </div>
             </div>
-          </ViewTransition>
+          </div>
           <div>
             {services.map((p, i) => (
               <div

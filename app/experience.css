@@ -372,6 +372,10 @@ summary {
   ::view-transition-new(.returning) {
     animation: recede 0.21s var(--ease) reverse;
   }
+  .preview, .illustration {
+    view-transition-name: var(--service-art, none);
+    view-transition-class: morph;
+  }
   ::view-transition-group(.morph) {
     animation-timing-function: var(--ease);
   }

@@ -11,6 +11,7 @@ import {
   type Page,
 } from "../../components/catalog";
 import { Art, Topics } from "../../components/Common";
+import { artworkStyle } from "../../components/artwork";
 import { Payment, Review } from "../../components/Demos";
 import { Stage, ScrollArt } from "../../components/Stage";
 type Props = { params: Promise<{ path: string[] }> };
@@ -142,18 +143,15 @@ export default async function Destination(props: Props) {
                 </small>
               </div>
             ) : legal ? null : (
-              <ViewTransition
-                name={"art-" + index}
-                default="none"
-                share="morph"
+              <div
+                className="illustration"
+                style={family && artworkStyle(family.id)}
               >
-                <div className="illustration">
-                  <Art index={index} />
-                  <small>
-                    AI illustration · {family?.label || "Skin assessment"}
-                  </small>
-                </div>
-              </ViewTransition>
+                <Art index={index} />
+                <small>
+                  AI illustration · {family?.label || "Skin assessment"}
+                </small>
+              </div>
             )}
           </div>
           {topics && family && (
