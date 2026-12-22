@@ -238,3 +238,71 @@
     font-size: 9.8px;
   }
 }
+.stage {
+  background: radial-gradient(
+    ellipse at 44% 35%,
+    #fffcf6,
+    #eae7e2 64%,
+    #d6d4d3
+  );
+  box-shadow: inset 0 0 0 1px #3e202215;
+}
+.stage .turn {
+  padding: 4px;
+  gap: 1px;
+  border-radius: 50px;
+  background: #fffffff2;
+  box-shadow: 0 8px 24px #331b2815;
+}
+.stage .turn button {
+  border: 0;
+  background: transparent;
+}
+.stage .turn button:hover {
+  background: #efeae6;
+}
+.pin {
+  position: absolute;
+  top: -22px;
+  left: -22px;
+  color: white;
+  transition: none;
+}
+.pin svg {
+  background: var(--wine);
+  box-shadow:
+    0 0 0 2px white,
+    0 0 0 8px #ffffff60;
+  border-radius: 50%;
+  width: 23px;
+  height: 23px;
+  padding: 3px;
+  transition: rotate 0.2s;
+}
+.pin[aria-expanded="true"] svg {
+  rotate: 45deg;
+}
+.modelTag {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  background: #ffffffed;
+  padding: 7px 14px;
+  border-radius: 25px;
+  color: var(--wine);
+  font-size: 13px;
+  pointer-events: none;
+}
+.stage .viewer {
+  bottom: 64px;
+}
+@media (max-width: 520px) {
+  .stage {
+    height: 105vw;
+  }
+  .modelTag {
+    font-size: 12px;
+    top: 10px;
+    left: 10px;
+  }
+}

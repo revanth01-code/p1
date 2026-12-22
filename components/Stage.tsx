@@ -10,7 +10,14 @@ import {
 } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { RotateCcw, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  RotateCcw,
+  ZoomIn,
+  ZoomOut,
+  Plus,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 const Model = dynamic(() => import("./ClinicalModel"), { ssr: false });
 class Guard extends Component<{ children: ReactNode; onFail: () => void }> {
   state = { failed: false };
@@ -26,6 +33,7 @@ class Guard extends Component<{ children: ReactNode; onFail: () => void }> {
 }
 import { services, editorial } from "./catalog";
 import Link from "next/link";
+const labels = ["Dermis", "Hair root", "Treatment window", "Patella · kneecap"];
 const studies = [
   {
     i: 1,
@@ -52,11 +60,14 @@ export function Stage({ initial }: { initial?: number }) {
   const [index, select] = useState(initial ?? 0);
   const { title, note, i } = studies[index],
     page = services[i];
+  const [marked, mark] = useState(false);
+  const pin = useRef<HTMLButtonElement>(null);
   const el = useRef<HTMLDivElement>(null);
   const control = useRef({
     p: 0,
     target: 0,
     base: 0,
+    zoom: 1,
     tilt: 0,
     visible: true,
     draw: () => {},
@@ -134,8 +145,17 @@ export function Stage({ initial }: { initial?: number }) {
       mm.revert();
     };
   }, [lost]);
+  function zoom(step: number) {
+    const s = control.current;
+    s.zoom = Math.max(0.8, Math.min(1.45, s.zoom + step));
+    s.draw();
+  }
   function turn(by: number) {
     const s = control.current;
+    if (!by) {
+      s.zoom = 1;
+      mark(false);
+    }
     s.base = by ? s.base + by : 0;
     s.target = s.base;
     s.tilt = 0;
@@ -219,6 +239,7 @@ export function Stage({ initial }: { initial?: number }) {
                 <Guard onFail={lost}>
                   <Model
                     index={index}
+                    pin={pin}
                     bind={bind}
                     control={control}
                     ready={ready}
@@ -228,21 +249,41 @@ export function Stage({ initial }: { initial?: number }) {
               )}
             </div>
             {enabled && live && (
-              <div
-                className="turn"
-                role="group"
-                aria-label="Illustration controls"
-              >
-                <button aria-label="Rotate left" onClick={() => turn(-0.48)}>
-                  <ChevronLeft size={19} />
+              <>
+                <button
+                  className="pin"
+                  ref={pin}
+                  onClick={() => mark((v) => !v)}
+                  aria-expanded={marked}
+                  aria-label={"Identify " + labels[index]}
+                >
+                  <Plus size={16} />
                 </button>
-                <button aria-label="Reset rotation" onClick={() => turn(0)}>
-                  <RotateCcw size={16} />
-                </button>
-                <button aria-label="Rotate right" onClick={() => turn(0.48)}>
-                  <ChevronRight size={19} />
-                </button>
-              </div>
+                <div className="modelTag" aria-live="polite">
+                  {marked ? labels[index] : "Drag to rotate"}
+                </div>
+                <div
+                  className="turn"
+                  role="group"
+                  aria-label="Illustration controls"
+                >
+                  <button aria-label="Zoom out" onClick={() => zoom(-0.15)}>
+                    <ZoomOut size={18} />
+                  </button>
+                  <button aria-label="Rotate left" onClick={() => turn(-0.48)}>
+                    <ChevronLeft size={19} />
+                  </button>
+                  <button aria-label="Reset rotation" onClick={() => turn(0)}>
+                    <RotateCcw size={16} />
+                  </button>
+                  <button aria-label="Rotate right" onClick={() => turn(0.48)}>
+                    <ChevronRight size={19} />
+                  </button>
+                  <button aria-label="Zoom in" onClick={() => zoom(0.15)}>
+                    <ZoomIn size={18} />
+                  </button>
+                </div>
+              </>
             )}
           </div>
           <p className="caption" aria-live="polite">

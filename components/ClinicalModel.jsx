@@ -1,8 +1,10 @@
 "use client";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import {
   Vector3,
+  Vector2,
   CatmullRomCurve3,
   MathUtils,
   CanvasTexture,
@@ -15,7 +17,9 @@ function Thread({ points, radius = 0.012, color = "#fbc487" }) {
   const curve = useMemo(() => new CatmullRomCurve3(points), [points]);
   return (
     <mesh>
-      <tubeGeometry args={[curve, points.length * 2, radius, 7, false]} />
+      <tubeGeometry
+        args={[curve, Math.max(16, points.length * 2), radius, 12, false]}
+      />
       <meshStandardMaterial color={color} metalness={0.1} roughness={0.24} />
     </mesh>
   );
@@ -44,24 +48,52 @@ function studio() {
   return map;
 }
 
+function Bevel() {
+  const geometry = useMemo(() => new RoundedBoxGeometry(1, 1, 1, 2, 0.055), []);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return <primitive object={geometry} attach="geometry" />;
+}
+const profiles = {
+  femur: [
+    [0, -0.5],
+    [1.08, -0.49],
+    [1, -0.36],
+    [0.78, -0.25],
+    [0.62, -0.08],
+    [0.59, 0.19],
+    [0.65, 0.5],
+    [0, 0.5],
+  ],
+  shin: [
+    [0, -0.5],
+    [0.56, -0.5],
+    [0.48, -0.18],
+    [0.58, 0.15],
+    [0.79, 0.28],
+    [1.26, 0.4],
+    [1.28, 0.48],
+    [0, 0.5],
+  ],
+};
+for (const key of Object.keys(profiles))
+  profiles[key] = profiles[key].map((p) => new Vector2(...p));
 function Solid({ at, size, color = "#f4e1c7", shape = "sphere", metal = 0 }) {
   return (
     <mesh position={at} scale={size}>
       {shape === "sphere" ? (
         <sphereGeometry args={[1, 28, 18]} />
       ) : shape === "box" ? (
-        <boxGeometry />
+        <Bevel />
+      ) : profiles[shape] ? (
+        <latheGeometry args={[profiles[shape], 48]} />
       ) : (
-        <cylinderGeometry
-          args={[
-            shape === "femur" ? 0.65 : 1,
-            shape === "shin" ? 0.54 : 1,
-            1,
-            48,
-          ]}
-        />
+        <cylinderGeometry args={[1, 1, 1, 48]} />
       )}
-      <meshStandardMaterial color={color} roughness={0.34} metalness={metal} />
+      <meshStandardMaterial
+        color={color}
+        roughness={metal ? 0.24 : 0.5}
+        metalness={metal}
+      />
     </mesh>
   );
 }
@@ -81,6 +113,20 @@ function Skin({ hair }) {
           color={c}
         />
       ))}
+      {hair &&
+        [-1.28, -0.52, 0.32, 1.07].map((x, i) => (
+          <Thread
+            key={"back" + i}
+            color="#40262b"
+            radius={0.035}
+            points={[
+              [x, 0.79, -0.45],
+              [x + 0.13, 1.26, -0.45],
+              [x + 0.38, 1.67 + 0.19 * sin(i), -0.48],
+              [x + 0.55, 1.73 + 0.19 * sin(i), -0.48],
+            ].map((v) => new Vector3(...v))}
+          />
+        ))}
       {Array.from({ length: 12 }, (_, i) => (
         <Solid
           key={i}
@@ -190,6 +236,20 @@ function Handpiece() {
         color="#23586a"
         metal={0.6}
       />
+      {Array.from({ length: 9 }, (_, i) => (
+        <mesh
+          key={i}
+          rotation={[PI / 2, 0, 0]}
+          position={[0, -0.48 - i * 0.057, 0]}
+        >
+          <torusGeometry args={[0.33, 0.009, 6, 40]} />
+          <meshStandardMaterial
+            color="#bfc6ce"
+            metalness={0.4}
+            roughness={0.32}
+          />
+        </mesh>
+      ))}
       <Solid at={[0, 0.05, 0.31]} size={[0.105, 0.21, 0.05]} color="#781328" />
       <Thread
         radius={0.082}
@@ -204,7 +264,16 @@ function Handpiece() {
     </group>
   );
 }
-function Scene({ control, ready, lost, bind, index }) {
+const landmarks = [
+  [0.72, -0.18, 0.96],
+  [-0.25, -0.71, 1.2],
+  [0.83, 0.65, 0.83],
+  [0, 0.22, 0.75],
+];
+function Scene({ control, ready, lost, bind, index, pin }) {
+  const point = useMemo(() => new Vector3(), []);
+  const zoom = useRef(1);
+
   const body = useRef(),
     key = useRef(),
     shin = useRef();
@@ -242,14 +311,33 @@ function Scene({ control, ready, lost, bind, index }) {
       yaw + (index === 3 ? 1.52 : 0),
       0,
     );
+    zoom.current = MathUtils.damp(zoom.current, s.zoom, 12, Math.min(dt, 0.05));
     camera.position.set(
       0.7 * sweep,
       0.48,
-      (9.2 - 1.05 * sweep + 0.35 * p) * Math.max(1, size.height / size.width),
+      ((8.94 - 0.95 * sweep + 0.38 * p) *
+        Math.max(1, (1.08 * size.height) / size.width)) /
+        zoom.current,
     );
     camera.lookAt(0, 0, 0);
     key.current.position.set(-4 + 7 * p, 5, 4);
-    key.current.intensity = 2.1;
+    key.current.intensity = 2.1 + 0.45 * sweep;
+    if (pin.current) {
+      camera.updateMatrixWorld();
+      body.current
+        .localToWorld(point.fromArray(landmarks[index]))
+        .project(camera);
+      const x = ((point.x + 1) * size.width) / 2,
+        y = ((1 - point.y) * size.height) / 2;
+      pin.current.style.transform = "translate3d(" + x + "px," + y + "px,0)";
+      const visible =
+        x > 15 &&
+        x < size.width - 15 &&
+        y > 16 &&
+        y < size.height - 16 &&
+        Math.cos(yaw + (index === 3 ? 0.3 : 0)) > 0;
+      pin.current.style.visibility = visible ? "visible" : "hidden";
+    }
     gl.domElement.setAttribute(
       "data-pose",
       [p, camera.position.z, yaw, bend, key.current.position.x]
@@ -260,12 +348,22 @@ function Scene({ control, ready, lost, bind, index }) {
       shown.current = true;
       requestAnimationFrame(ready);
     }
-    if (Math.abs(s.target - angle.current) > 0.0005 && s.visible) invalidate();
+    if (
+      (Math.abs(s.target - angle.current) > 0.0005 ||
+        Math.abs(s.zoom - zoom.current) > 0.0005) &&
+      s.visible
+    )
+      invalidate();
   });
   return (
     <>
       <primitive object={env} attach="environment" />
-      <ambientLight intensity={0.4} />
+      <hemisphereLight args={["#fff6ef", "#92747b", 0.62]} />
+      <directionalLight
+        position={[-3, 3, -4]}
+        intensity={2.1}
+        color="#ddefff"
+      />
       <directionalLight ref={key} />
       <directionalLight position={[2, -2, 3]} intensity={1} color="#ffd2b7" />
       <group ref={body}>
@@ -313,7 +411,7 @@ export default function ClinicalModel(props) {
     <Canvas
       frameloop="demand"
       camera={{ fov: 36, position: [0, 0, 11] }}
-      dpr={[1, 1.6]}
+      dpr={[1, matchMedia("(pointer:coarse)").matches ? 1.25 : 1.6]}
       gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
     >
       <Scene {...props} />

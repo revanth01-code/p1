@@ -24,7 +24,8 @@ try {
     .evaluate((e) => e.scrollIntoView({ block: "center" }));
   await page.waitForSelector("canvas[data-pose]");
   await page.addStyleTag({
-    content: ".turn{visibility:hidden!important}.stage,.study,body,html{background:transparent!important}",
+    content:
+      ".turn,.pin,.modelTag{visibility:hidden!important}.stage,.study,body,html{background:transparent!important}",
   });
   for (const [index, b] of (
     await page.locator(".switches button").all()
