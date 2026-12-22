@@ -35,6 +35,7 @@ test("44 direct pages, reloads, assets and internal routes", async ({
     linked = new Set(),
     data = [];
   expect(paths.size).toBe(44);
+  paths.add("/shop");
   for (const p of routes) {
     const response = await page.goto(p.path);
     expect(response.status()).toBe(200);
@@ -69,7 +70,7 @@ test("44 direct pages, reloads, assets and internal routes", async ({
     }
     data.push({ path: p.path, domMs: state.load });
   }
-  expect(linked.size).toBe(44);
+  expect(linked).toEqual(paths);
   writeFileSync(folder + "routes.json", JSON.stringify(data, null, 2));
 });
 

@@ -498,3 +498,6 @@ summary {
     width: 14px;
   }
 }
+@media (min-width:1200px) and (max-width:1365px) {
+  header:not(.shopHead) nav > ul { gap: 10px; }
+}
