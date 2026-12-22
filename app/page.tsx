@@ -24,19 +24,24 @@ export default function Home() {
         <ScrollArt />
         <section className="clinic">
           <div className="exam">
-            <Image
-              priority
-              fill
-              src="/exam.webp"
-              alt="Illustrative skin assessment with a handheld scope"
-            />
+            <div className="depth">
+              <Image
+                priority
+                fill
+                src="/exam.webp"
+                alt="Illustrative skin assessment with a handheld scope"
+              />
+            </div>
           </div>
           <div className="wrap lead">
             <span className="eyebrow">Alovia Healthcare</span>
             <h1>
-              Aesthetics &amp;
-              <br />
-              <em>Wellness</em>
+              <span>
+                <b>Aesthetics &amp;</b>
+              </span>{" "}
+              <span>
+                <em>Wellness</em>
+              </span>
             </h1>
             <p>
               Cosmetic treatments, physiotherapy and holistic care for your
@@ -52,6 +57,9 @@ export default function Home() {
               </a>
             </div>
           </div>
+          <a className="studyLink" href="#illustrations">
+            <ScanLine size={19} /> Explore in 3D <ArrowDown size={16} />
+          </a>
           <small>AI illustration</small>
         </section>
         <nav className="quick" aria-label="Explore services">
@@ -67,21 +75,40 @@ export default function Home() {
           })}
         </nav>
         <div className="wrap">
-          <div id="about">
-            <span className="eyebrow">About us</span>
-            <h2>
-              Alovia <em>Healthcare</em>
-            </h2>
-            <p>{about}</p>
-            <div className="aboutLinks">
-              <Link className="inline" href="/about">
-                About Alovia <ArrowUpRight size={17} />
-              </Link>
-              <a className="inline" href="#directory">
-                Find a treatment <ArrowDown size={16} />
-              </a>
+          <section id="about">
+            <div className="portrait">
+              <div className="reveal">
+                <Image
+                  src="/care5.webp"
+                  width={506}
+                  height={506}
+                  alt="Illustration of a guided mobility exercise"
+                />
+              </div>
+              <Image
+                className="inset"
+                src="/care1.webp"
+                alt="Illustrated skin assessment"
+                width={506}
+                height={506}
+              />
             </div>
-          </div>
+            <div className="introCopy">
+              <span className="eyebrow">About us</span>
+              <h2>
+                Alovia <em>Healthcare</em>
+              </h2>
+              <p>{about}</p>
+              <div className="aboutLinks">
+                <Link className="inline" href="/about">
+                  About Alovia <ArrowUpRight size={17} />
+                </Link>
+                <a className="inline" href="#directory">
+                  Find a treatment <ArrowDown size={16} />
+                </a>
+              </div>
+            </div>
+          </section>
         </div>
         <Discovery />
         <Stage />

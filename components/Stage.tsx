@@ -142,7 +142,7 @@ export function Stage({ initial }: { initial?: number }) {
     s.draw();
   }
   return (
-    <section className="study">
+    <section className="study" id="illustrations">
       <div className="wrap block lab">
         <div>
           <span className="eyebrow">Interactive illustrations</span>
@@ -257,6 +257,31 @@ export function ScrollArt() {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     const mm = gsap.matchMedia();
+    mm.add(
+      "(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine)",
+      () => {
+        const hero = document.querySelector<HTMLElement>(".clinic");
+        if (!hero) return;
+        const options = { duration: 0.65, ease: "power3.out" };
+        const pan = gsap.quickTo(".depth", "x", options),
+          rise = gsap.quickTo(".depth", "y", options);
+        const track = (e: PointerEvent) => {
+          const r = hero.getBoundingClientRect();
+          pan((e.clientX / r.width - 0.5) * 18);
+          rise(((e.clientY - r.top) / r.height - 0.5) * 12);
+        };
+        const reset = () => {
+          pan(0);
+          rise(0);
+        };
+        hero.addEventListener("pointermove", track);
+        hero.addEventListener("pointerleave", reset);
+        return () => {
+          hero.removeEventListener("pointermove", track);
+          hero.removeEventListener("pointerleave", reset);
+        };
+      },
+    );
     let active = true;
     const images = Array.from(document.images);
     const refresh = () => {
@@ -274,19 +299,46 @@ export function ScrollArt() {
           end: "bottom top",
           scrub: true,
         };
-        gsap.to(".exam img", {
-          scale: 1.13,
-          yPercent: 8,
-          ease: "none",
+        const exit = gsap.timeline({
           scrollTrigger,
+          defaults: { ease: "none" },
         });
-        gsap.to(".clinic .lead", {
-          yPercent: -14,
-          rotationX: 9,
-          transformPerspective: 900,
-          ease: "none",
-          scrollTrigger,
-        });
+        exit
+          .to(".exam img", { scale: 1.18, yPercent: 7 }, 0)
+          .to(
+            ".clinic .lead",
+            { yPercent: -10, rotationX: 8, transformPerspective: 900 },
+            0,
+          )
+          .to(".lead h1 em", { xPercent: 5 }, 0)
+          .to(".studyLink", { y: -32 }, 0);
+        gsap
+          .timeline({
+            scrollTrigger: {
+              trigger: "#about",
+              start: "top bottom",
+              end: "bottom 38%",
+              scrub: true,
+            },
+            defaults: { ease: "none" },
+          })
+          .fromTo(
+            ".inset",
+            { yPercent: 24, rotate: 4 },
+            { yPercent: -16, rotate: -2 },
+            0,
+          )
+          .fromTo(
+            ".introCopy h2",
+            {
+              letterSpacing: "-.018em",
+              rotationX: 15,
+              transformPerspective: 700,
+            },
+            { letterSpacing: "-.052em", rotationX: 0 },
+            0,
+          )
+          .fromTo(".introCopy p", { y: 34 }, { y: -6 }, 0);
       }
       document.querySelectorAll(".reveal").forEach((el) => {
         const tl = gsap.timeline({

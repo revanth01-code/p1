@@ -1,0 +1,240 @@
+.demoBar {
+  background: #520e24;
+  color: #fff7ed;
+  line-height: 28px;
+  text-align: center;
+  font-size: clamp(10px, 2.72vw, 12px);
+  letter-spacing: 0.015em;
+}
+.demoBar span {
+  margin: 0 0.45em;
+}
+.topLink {
+  display: block;
+  margin: 0 0 30px auto;
+  width: fit-content;
+  padding: 12px;
+}
+.clinic {
+  min-height: clamp(520px, calc(100svh - 231px), 850px);
+}
+.depth {
+  position: absolute;
+  inset: -10px;
+}
+.depth:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(145deg, #ffebc535, transparent 60%, #36081936);
+}
+.lead h1 span {
+  display: block;
+}
+.lead h1 b,
+.lead h1 em {
+  display: inline-block;
+  font-weight: 400;
+}
+.studyLink {
+  position: absolute;
+  bottom: 7%;
+  left: 62%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 17px;
+  border-radius: 50px;
+  background: #421725dd;
+  border: 1px solid #ffffff70;
+  color: white;
+  font-size: 14px;
+  box-shadow: 0 4px 25px #34132224;
+}
+.portrait {
+  position: relative;
+  padding: 0 14% 8% 0;
+}
+.portrait .reveal {
+  height: auto;
+  aspect-ratio: 0.93;
+  border-radius: 18px;
+}
+.inset {
+  position: absolute;
+  right: 0;
+  bottom: 2%;
+  width: 43%;
+  height: auto;
+  border: 6px solid var(--paper);
+  border-radius: 15px;
+}
+#about .introCopy p {
+  margin: 26px 0;
+  font-size: clamp(18px, 1.5vw, 28px);
+  line-height: 1.55;
+}
+.preview {
+  border-radius: 18px;
+  background: #391221;
+}
+.preview span {
+  border-radius: 24px;
+  color: var(--wine);
+}
+.preview p {
+  padding: 48px 24px 32px;
+  background: linear-gradient(transparent, #230b15db 32%, #230b15f5);
+  width: 100%;
+}
+.meter {
+  position: absolute;
+  inset: auto 22px 16px;
+  display: flex;
+  gap: 5px;
+}
+.meter i {
+  flex: 1;
+  background: #fff5;
+  height: 3px;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+.meter .filled {
+  background: white;
+}
+.service {
+  position: relative;
+}
+.service:after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--wine);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s var(--ease);
+}
+.service[data-active="true"]:after {
+  transform: scaleX(1);
+}
+.mobileDescription {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lead h1 b,
+  .lead h1 em {
+    animation: lineIn 0.72s var(--ease) both;
+  }
+  .lead h1 em {
+    animation-delay: 70ms;
+  }
+  @keyframes lineIn {
+    from {
+      clip-path: inset(0 -10% 70% -10%);
+      transform: translateY(24%) rotate(2deg);
+    }
+    to {
+      clip-path: inset(-25% -10%);
+      transform: none;
+    }
+  }
+  .preview img {
+    clip-path: inset(0 0 100%);
+    transition:
+      clip-path 0.5s var(--ease),
+      transform 0.72s var(--ease),
+      opacity 0.4s;
+  }
+  .preview img.chosen {
+    clip-path: inset(0);
+    transition-delay: 0s;
+  }
+  .preview p {
+    animation: captionIn 0.35s var(--ease);
+  }
+  @keyframes captionIn {
+    from {
+      transform: translateY(15%);
+      opacity: 0.3;
+    }
+  }
+  .discover:has(:focus-visible) * {
+    transition: none;
+    animation: none;
+  }
+}
+@media (max-width: 900px) {
+  .service {
+    display: grid;
+    grid-template-columns: 1fr 44px;
+    gap: 0 5px;
+  }
+  .service button {
+    grid-area: 1/2;
+  }
+  .service a {
+    grid-area: 1/1;
+    min-height: 74px;
+  }
+  .service .mobileDescription {
+    grid-column: 1/-1;
+    margin: 0 0 18px;
+    font-size: 15px;
+    display: block;
+  }
+  .preview {
+    height: clamp(190px, 34vw, 330px);
+  }
+  .studyLink {
+    left: 58%;
+    bottom: 12%;
+  }
+}
+@media (max-width: 720px) {
+  .clinic {
+    min-height: 0;
+  }
+  .studyLink {
+    left: 5%;
+    bottom: 14px;
+    font-size: 12px;
+  }
+  .portrait {
+    margin-bottom: 42px;
+  }
+  #about {
+    display: block;
+  }
+  .discover {
+    display: block;
+  }
+  .preview {
+    position: relative;
+    top: auto;
+    height: 65vw;
+    margin-bottom: 22px;
+  }
+}
+@media (max-height: 540px) and (min-width: 601px) {
+  .clinic {
+    min-height: 0;
+  }
+  .lead {
+    padding: 8px 0;
+  }
+  .studyLink {
+    left: 55%;
+    bottom: 6px;
+  }
+}
+@media (max-width: 360px) {
+  .demoBar {
+    letter-spacing: 0;
+    font-size: 9.8px;
+  }
+}

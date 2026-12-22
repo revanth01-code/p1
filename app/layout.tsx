@@ -1,4 +1,5 @@
 import "./globals.css";
+import "./experience.css";
 import localFont from "next/font/local";
 import Link from "next/link";
 import { Header, Brand } from "../components/Header";
@@ -22,10 +23,16 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <a className="skip" href="#main">
           Skip to content
         </a>
+        <div className="demoBar" id="top">
+          Independent redesign demo <span>·</span> No live bookings or payments
+        </div>
         <Header />
         <main id="main">{children}</main>
         <footer>
           <div className="wrap">
+            <a className="topLink" href="#top">
+              Back to top ↑
+            </a>
             <div className="columns">
               <div>
                 <Brand />
@@ -64,7 +71,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               </div>
             </div>
             <small>
-              Alovia Healthcare · Internal preview only · No bookings or
+              Alovia Healthcare · Independent redesign demo · No bookings or
               payments · AI illustrations depict fictional people and settings.
             </small>
           </div>
