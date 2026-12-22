@@ -21,7 +21,12 @@ export function Topics({ page, except }: { page: Page; except?: string }) {
       {childrenOf(page)
         .filter((p) => p.id !== except)
         .map((p) => (
-          <Link transitionTypes={["deeper"]} key={p.id} href={p.path}>
+          <Link
+            prefetch={false}
+            transitionTypes={["deeper"]}
+            key={p.id}
+            href={p.path}
+          >
             {p.label}
             <ArrowUpRight size={18} />
           </Link>

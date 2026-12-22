@@ -1,0 +1,207 @@
+"use client";
+import { useRef, useEffect } from "react";
+import { create } from "zustand";
+import Link from "next/link";
+import Image from "next/image";
+import { Minus, Plus, X, ShoppingBag, Trash2 } from "lucide-react";
+import { products, money, photo, type Product } from "./products";
+type Lines = Record<string, number>;
+const storage = "alovia-sample-bag-v1";
+export const useBag = create<{
+  lines: Lines;
+  dialog: HTMLDialogElement | null;
+  local: boolean;
+}>(() => ({ lines: {}, dialog: null, local: true }));
+const key = (p: Product, v: number) => p.slug + "-" + v;
+function change(id: string, n: number) {
+  const lines = { ...useBag.getState().lines };
+  if (n > 0) lines[id] = n;
+  else delete lines[id];
+  useBag.setState({ lines });
+  try {
+    localStorage.setItem(storage, JSON.stringify(lines));
+  } catch {
+    useBag.setState({ local: false });
+  }
+}
+export function add(p: Product, v: number, n = 1) {
+  const { lines, dialog } = useBag.getState(),
+    id = key(p, v);
+  change(id, (lines[id] || 0) + n);
+  dialog?.showModal();
+}
+export function Quantity({ n, set }: { n: number; set: (n: number) => void }) {
+  return (
+    <div className="qty">
+      <button
+        aria-label="Decrease quantity"
+        disabled={n <= 1}
+        onClick={() => set(n - 1)}
+      >
+        <Minus size={15} />
+      </button>
+      <span aria-live="polite">{n}</span>
+      <button aria-label="Increase quantity" onClick={() => set(n + 1)}>
+        <Plus size={15} />
+      </button>
+    </div>
+  );
+}
+export function CartButton() {
+  const count = useBag((state) =>
+    Object.values(state.lines).reduce((a, b) => a + b, 0),
+  );
+  return (
+    <button
+      className="bagBtn"
+      aria-label="Open cart"
+      onClick={() => useBag.getState().dialog?.showModal()}
+    >
+      <ShoppingBag size={20} /> <span aria-live="polite">{count}</span>
+    </button>
+  );
+}
+function Contents({ checkout = false }) {
+  const { lines, dialog, local } = useBag();
+  const total = products.reduce(
+    (sum, p) =>
+      sum +
+      p.prices.reduce((a, price, v) => a + price * (lines[key(p, v)] || 0), 0),
+    0,
+  );
+  const items = products.flatMap((p) =>
+    p.sizes.map((size, v) => {
+      const id = key(p, v),
+        n = lines[id];
+      if (!n) return null;
+      const amount = p.prices[v] * n;
+      return (
+        <div className="bagItem" key={id}>
+          <Image
+            src={photo(p, v)}
+            alt=""
+            width={78}
+            height={108}
+            style={{ background: p.surface }}
+          />
+          <div>
+            <Link
+              prefetch={false}
+              href={"/shop/" + p.slug}
+              onClick={() => dialog?.close()}
+            >
+              {p.name}
+            </Link>
+            <small>
+              {size} ml · {money(p.prices[v])} each
+            </small>
+            <Quantity n={n} set={(value) => change(id, value)} />
+          </div>
+          <div>
+            {money(amount)}
+            <button
+              aria-label={"Remove " + p.name + " " + size + " ml"}
+              onClick={() => {
+                change(id, 0);
+                if (dialog?.open) dialog.querySelector("button")?.focus();
+              }}
+            >
+              <Trash2 size={17} />
+            </button>
+          </div>
+        </div>
+      );
+    }),
+  );
+  return (
+    <>
+      {!local && (
+        <p role="status">
+          Storage is unavailable. Your cart lasts for this visit only.
+        </p>
+      )}
+      {total ? (
+        <>
+          {items}
+          <div className="row subtotal" aria-live="polite">
+            Subtotal <strong>{money(total)}</strong>
+          </div>
+          {!checkout && (
+            <Link
+              prefetch={false}
+              className="pill"
+              href="/shop/checkout"
+              onClick={() => dialog?.close()}
+            >
+              Preview checkout
+            </Link>
+          )}
+        </>
+      ) : (
+        <p>Your cart is empty.</p>
+      )}
+      <Link
+        prefetch={false}
+        href="/shop#collection"
+        className="inline"
+        onClick={() => dialog?.close()}
+      >
+        Continue shopping
+      </Link>
+    </>
+  );
+}
+export function Drawer() {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const lines: Lines = {};
+    try {
+      const saved = JSON.parse(localStorage.getItem(storage) || "{}");
+      for (const p of products)
+        p.sizes.forEach((_, v) => {
+          const id = key(p, v),
+            n = saved?.[id];
+          if (Number.isSafeInteger(n) && n > 0 && n < 1e9) lines[id] = n;
+        });
+    } catch {
+      useBag.setState({ local: false });
+    }
+    useBag.setState({ dialog: ref.current, lines });
+    return () => useBag.setState({ dialog: null });
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      className="sampleBag"
+      aria-label="Shopping cart"
+      onClick={(e) => {
+        if (e.target === ref.current) ref.current.close();
+      }}
+    >
+      <div>
+        <div className="row">
+          <h2>Your cart</h2>
+          <button aria-label="Close cart" onClick={() => ref.current?.close()}>
+            <X />
+          </button>
+        </div>
+        <p>Demo products and prices only. No payment or delivery.</p>
+        <Contents />
+      </div>
+    </dialog>
+  );
+}
+export function Checkout() {
+  const ready = useBag((state) => !!state.dialog);
+  return (
+    <div className="checkout">
+      <span className="eyebrow">Store demo</span>
+      <h1>Checkout preview</h1>
+      <p>
+        Review your sample order. This is the last step. No personal details,
+        payment or order will be submitted.
+      </p>
+      <div className="checkoutReserve">{ready && <Contents checkout />}</div>
+    </div>
+  );
+}

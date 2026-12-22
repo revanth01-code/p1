@@ -28,14 +28,20 @@ export default function Home() {
         <ScrollArt />
         <section className="clinic">
           <div className="exam">
-            <div className="depth">
+            <picture className="depth">
+              <source
+                media="(max-width: 480px)"
+                sizes="110vw"
+                srcSet="/exam-960.webp 960w, /exam.webp 1536w"
+              />
               <Image
-                priority
+                loading="eager"
+                fetchPriority="high"
                 fill
                 src="/exam.webp"
                 alt="Illustrative skin assessment with a handheld scope"
               />
-            </div>
+            </picture>
           </div>
           <div className="wrap lead">
             <span className="eyebrow">Alovia Healthcare</span>
@@ -70,7 +76,7 @@ export default function Home() {
           {services.map((p, i) => {
             const Icon = [Scale, ScanFace, Waves, ScanLine, Leaf, Activity][i];
             return (
-              <Link key={p.id} href={p.path}>
+              <Link prefetch={false} key={p.id} href={p.path}>
                 <Icon strokeWidth={1.35} />
                 {p.label}
                 <ArrowUpRight size={15} />
@@ -104,7 +110,7 @@ export default function Home() {
               </h2>
               <p>{about}</p>
               <div className="aboutLinks">
-                <Link className="inline" href="/about">
+                <Link prefetch={false} className="inline" href="/about">
                   About Alovia <ArrowUpRight size={17} />
                 </Link>
                 <a className="inline" href="#directory">
@@ -133,7 +139,7 @@ export default function Home() {
             <p>
               Explore Alovia’s approach to individual weight management goals.
             </p>
-            <Link className="pill" href={get("P05").path}>
+            <Link prefetch={false} className="pill" href={get("P05").path}>
               Weight Loss Management <ArrowUpRight size={18} />
             </Link>
           </div>
@@ -151,7 +157,12 @@ export default function Home() {
                     <Topics page={p} />
                   </details>
                 ) : (
-                  <Link key={p.id} className="direct" href={p.path}>
+                  <Link
+                    prefetch={false}
+                    key={p.id}
+                    className="direct"
+                    href={p.path}
+                  >
                     {p.label}
                     <ArrowUpRight />
                   </Link>
@@ -175,7 +186,7 @@ export default function Home() {
         <section className="reviews">
           <div className="wrap row">
             <h2>Reviews</h2>
-            <Link className="inline" href="/reviews">
+            <Link prefetch={false} className="inline" href="/reviews">
               Preview review form <ArrowUpRight size={18} />
             </Link>
           </div>

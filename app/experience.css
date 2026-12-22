@@ -372,6 +372,11 @@ summary {
   ::view-transition-new(.returning) {
     animation: recede 0.21s var(--ease) reverse;
   }
+  .preview,
+  .illustration {
+    view-transition-name: var(--service-art, none);
+    view-transition-class: morph;
+  }
   ::view-transition-group(.morph) {
     animation-timing-function: var(--ease);
   }
@@ -496,5 +501,26 @@ summary {
   }
   .lead .actions svg {
     width: 14px;
+  }
+}
+@media (min-width: 1200px) and (max-width: 1365px) {
+  header:not(.shopHead) nav > ul {
+    gap: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .service button:active {
+    transform: scale(0.93);
+  }
+  .form .pill:active {
+    transform: scale(0.96);
+  }
+  .service button,
+  .form .pill {
+    transition:
+      transform 0.28s cubic-bezier(0.22, 1.2, 0.36, 1),
+      background 0.2s,
+      color 0.2s;
   }
 }

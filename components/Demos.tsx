@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
-import { motion, MotionConfig } from "motion/react";
+
 import { services } from "./catalog";
 const options = [
   "Slimming",
@@ -87,81 +87,75 @@ export function Consult() {
             The original free consultation offer has not been confirmed.
           </small>
         </div>
-        <MotionConfig reducedMotion="user">
-          <div
-            role="group"
-            aria-label="Consultation demonstration"
-            className="form"
+        <div
+          role="group"
+          aria-label="Consultation demonstration"
+          className="form"
+        >
+          <button
+            className="sample"
+            onClick={() => {
+              set([sample[0], sample[1], values[2] || options[0], values[3]]);
+              status("idle");
+            }}
+            disabled={phase === "checking"}
           >
-            <button
-              className="sample"
-              onClick={() => {
-                set([sample[0], sample[1], values[2] || options[0], values[3]]);
-                status("idle");
-              }}
-              disabled={phase === "checking"}
-            >
-              Use sample details
-            </button>
-            {labels.map((label, i) => (
-              <div className="field" key={label}>
-                <label htmlFor={"field" + i}>{label}</label>
-                <select
-                  name={"sample-" + i}
-                  id={"field" + i}
-                  autoComplete="off"
-                  aria-required={i !== 3}
-                  aria-invalid={checked && errors[i]}
-                  aria-describedby={
-                    checked && errors[i] ? "err" + i : undefined
-                  }
-                  disabled={phase === "checking"}
-                  value={values[i]}
-                  onChange={(e) => {
-                    set(values.map((v, j) => (i === j ? e.target.value : v)));
-                    status("idle");
-                  }}
-                >
-                  <option value="">{prompts[i]}</option>
-                  {choices[i].map((v) => (
-                    <option key={v}>{v}</option>
-                  ))}
-                </select>
-                {checked && errors[i] && (
-                  <small id={"err" + i}>{messages[i]}</small>
-                )}
-              </div>
-            ))}
-            <div className="actions">
-              <motion.button
-                whileTap={{ scale: 0.96 }}
-                transition={{ type: "spring", duration: 0.28, bounce: 0.15 }}
-                className="pill"
+            Use sample details
+          </button>
+          {labels.map((label, i) => (
+            <div className="field" key={label}>
+              <label htmlFor={"field" + i}>{label}</label>
+              <select
+                name={"sample-" + i}
+                id={"field" + i}
+                autoComplete="off"
+                aria-required={i !== 3}
+                aria-invalid={checked && errors[i]}
+                aria-describedby={checked && errors[i] ? "err" + i : undefined}
                 disabled={phase === "checking"}
-                onClick={submit}
-              >
-                Preview consultation <ArrowRight size={17} />
-              </motion.button>
-              <button
-                onClick={() => {
-                  window.clearTimeout(timer.current);
-                  set(["", "", "", ""]);
-                  check(false);
+                value={values[i]}
+                onChange={(e) => {
+                  set(values.map((v, j) => (i === j ? e.target.value : v)));
                   status("idle");
                 }}
               >
-                Reset
-              </button>
+                <option value="">{prompts[i]}</option>
+                {choices[i].map((v) => (
+                  <option key={v}>{v}</option>
+                ))}
+              </select>
+              {checked && errors[i] && (
+                <small id={"err" + i}>{messages[i]}</small>
+              )}
             </div>
-            <div role="status" data-phase={phase}>
-              {phase === "checking"
-                ? "Checking sample…"
-                : phase === "done"
-                  ? "Demo complete. Nothing was sent. No appointment was booked."
-                  : ""}
-            </div>
+          ))}
+          <div className="actions">
+            <button
+              className="pill"
+              disabled={phase === "checking"}
+              onClick={submit}
+            >
+              Preview consultation <ArrowRight size={17} />
+            </button>
+            <button
+              onClick={() => {
+                window.clearTimeout(timer.current);
+                set(["", "", "", ""]);
+                check(false);
+                status("idle");
+              }}
+            >
+              Reset
+            </button>
           </div>
-        </MotionConfig>
+          <div role="status" data-phase={phase}>
+            {phase === "checking"
+              ? "Checking sample…"
+              : phase === "done"
+                ? "Demo complete. Nothing was sent. No appointment was booked."
+                : ""}
+          </div>
+        </div>
       </div>
     </section>
   );
