@@ -1,0 +1,354 @@
+[
+  {
+    "id": "P49",
+    "path": "/privacy",
+    "label": "Privacy Policy",
+    "parent": "",
+    "order": -1,
+    "kind": "LegalArticle"
+  },
+  {
+    "id": "P50",
+    "path": "/terms",
+    "label": "Terms & Conditions",
+    "parent": "",
+    "order": -1,
+    "kind": "LegalArticle"
+  },
+  {
+    "id": "P00",
+    "path": "/",
+    "label": "Home",
+    "parent": "",
+    "order": 0,
+    "kind": "ClinicHome"
+  },
+  {
+    "id": "P02",
+    "path": "/about",
+    "label": "About Us",
+    "parent": "",
+    "order": 1,
+    "kind": "ClinicStory"
+  },
+  {
+    "id": "P03",
+    "path": "/reviews",
+    "label": "Review",
+    "parent": "P02",
+    "order": 2,
+    "kind": "ReviewPreview"
+  },
+  {
+    "id": "P04",
+    "path": "/services/slimming",
+    "label": "Slimming",
+    "parent": "",
+    "order": 3,
+    "kind": "ServiceIndex"
+  },
+  {
+    "id": "P05",
+    "path": "/services/slimming/weight-loss-management",
+    "label": "Weight Loss Management",
+    "parent": "P04",
+    "order": 4,
+    "kind": "TopicArticle"
+  },
+  {
+    "id": "P06",
+    "path": "/services/slimming/fat-loss",
+    "label": "Fat Loss",
+    "parent": "P04",
+    "order": 5,
+    "kind": "TopicArticle"
+  },
+  {
+    "id": "P07",
+    "path": "/services/slimming/figure-correction",
+    "label": "Figure Correction",
+    "parent": "P04",
+    "order": 6,
+    "kind": "TopicArticle"
+  },
+  {
+    "id": "P08",
+    "path": "/services/slimming/body-contouring",
+    "label": "Body Contouring",
+    "parent": "P04",
+    "order": 7,
+    "kind": "TopicArticle"
+  },
+  {
+    "id": "P09",
+    "path": "/services/slimming/muscle-toning-and-firming",
+    "label": "Muscle Toning and Firming",
+    "parent": "P04",
+    "order": 8,
+    "kind": "TopicArticle"
+  },
+  {
+    "id": "P10",
+    "path": "/services/slimming/healthy-diet-advice",
+    "label": "Healthy Diet Advice",
+    "parent": "P04",
+    "order": 9,
+    "kind": "TopicArticle"
+  },
+  {
+    "id": "P11",
+    "path": "/services/slimming/why-alovia",
+    "label": "Why Choose Alovia for Weight Management",
+    "parent": "P04",
+    "order": 10,
+    "kind": "Approach"
+  },
+  {
+    "id": "P12",
+    "path": "/services/skin",
+    "label": "Skin",
+    "parent": "",
+    "order": 11,
+    "kind": "ServiceIndex"
+  },
+  {
+    "id": "P13",
+    "path": "/services/skin/acne-pimple-treatment",
+    "label": "Acne/Pimple Treatment",
+    "parent": "P12",
+    "order": 12,
+    "kind": "TopicArticle"
+  },
+  {
+    "id": "P14",
+    "path": "/services/skin/acne-scar-treatment",
+    "label": "Acne Scar Treatment",
+    "parent": "P12",
+    "order": 13,
+    "kind": "TopicArticle"
+  },
+  {
+    "id": "P15",
+    "path": "/services/skin/dark-circles-under-eye-treatment",
+    "label": "Dark Circles (Under Eye) Treatment",
+    "parent": "P12",
+    "order": 14,
+    "kind": "TopicArticle"
+  },
+  {
+    "id": "P16",
+    "path": "/services/skin/pigmentation-treatment",
+    "label": "Pigmentation Treatment",
+    "parent": "P12",
+    "order": 15,
+    "kind": "TopicArticle"
+  },
+  {
+    "id": "P17",
+    "path": "/services/skin/skin-lightening-treatment",
+    "label": "Skin Lightening Treatment",
+    "parent": "P12",
+    "order": 16,
+    "kind": "TopicArticle"
+  },
+  {
+    "id": "P18",
+    "path": "/services/skin/anti-ageing-treatment",
+    "label": "Anti Ageing Treatment",
+    "parent": "P12",
+    "order": 17,
+    "kind": "TopicArticle"
+  },
+  {
+    "id": "P19",
+    "path": "/services/skin/led-light-treatment",
+    "label": "LED Light Treatment",
+    "parent": "P12",
+    "order": 18,
+    "kind": "TopicArticle"
+  },
+  {
+    "id": "P20",
+    "path": "/services/skin/stretch-mark-treatment",
+    "label": "Stretch Mark Treatment",
+    "parent": "P12",
+    "order": 19,
+    "kind": "TopicArticle"
+  },
+  {
+    "id": "P21",
+    "path": "/services/skin/fine-lines-wrinkle-treatment",
+    "label": "Fine Lines & Wrinkle Treatment",
+    "parent": "P12",
+    "order": 20,
+    "kind": "TopicArticle"
+  },
+  {
+    "id": "P22",
+    "path": "/services/skin/tattoo-removal",
+    "label": "Tattoo Removal",
+    "parent": "P12",
+    "order": 21,
+    "kind": "TopicArticle"
+  },
+  {
+    "id": "P23",
+    "path": "/services/skin/mole-and-wart-removal",
+    "label": "Mole and Wart Removal",
+    "parent": "P12",
+    "order": 22,
+    "kind": "TopicArticle"
+  },
+  {
+    "id": "P24",
+    "path": "/services/skin/medi-facial",
+    "label": "Medi-Facial",
+    "parent": "P12",
+    "order": 23,
+    "kind": "TopicArticle"
+  },
+  {
+    "id": "P25",
+    "path": "/services/skin/micro-blading",
+    "label": "Semi-Permanent Make-up Treatment (Microblading)",
+    "parent": "P12",
+    "order": 24,
+    "kind": "TopicArticle"
+  },
+  {
+    "id": "P26",
+    "path": "/services/skin/bb-glow",
+    "label": "Permanent Make-up Treatment (BB Glow)",
+    "parent": "P12",
+    "order": 25,
+    "kind": "TopicArticle"
+  },
+  {
+    "id": "P27",
+    "path": "/services/hair",
+    "label": "Hair",
+    "parent": "",
+    "order": 26,
+    "kind": "ServiceIndex"
+  },
+  {
+    "id": "P28",
+    "path": "/services/hair/prp-hair-loss-treatment",
+    "label": "Advanced PRP for Hair Loss Treatment",
+    "parent": "P27",
+    "order": 27,
+    "kind": "TopicArticle"
+  },
+  {
+    "id": "P29",
+    "path": "/services/hair/hair-regrowth-treatment",
+    "label": "Hair Regrowth Treatment",
+    "parent": "P27",
+    "order": 28,
+    "kind": "TopicArticle"
+  },
+  {
+    "id": "P30",
+    "path": "/services/hair/hair-transplantation",
+    "label": "Hair Transplantation",
+    "parent": "P27",
+    "order": 29,
+    "kind": "TopicArticle"
+  },
+  {
+    "id": "P31",
+    "path": "/services/hair/hair-loss-treatment",
+    "label": "Hair Loss Treatment",
+    "parent": "P27",
+    "order": 30,
+    "kind": "TopicArticle"
+  },
+  {
+    "id": "P32",
+    "path": "/services/hair/dandruff",
+    "label": "Dandruff",
+    "parent": "P27",
+    "order": 31,
+    "kind": "TopicArticle"
+  },
+  {
+    "id": "P33",
+    "path": "/services/laser",
+    "label": "Laser",
+    "parent": "",
+    "order": 32,
+    "kind": "ServiceIndex"
+  },
+  {
+    "id": "P34",
+    "path": "/services/ayurveda",
+    "label": "Ayurveda",
+    "parent": "",
+    "order": 33,
+    "kind": "ServiceIndex"
+  },
+  {
+    "id": "P35",
+    "path": "/services/ayurveda/panchakarma",
+    "label": "Panchakarma",
+    "parent": "P34",
+    "order": 34,
+    "kind": "TopicArticle"
+  },
+  {
+    "id": "P36",
+    "path": "/services/ayurveda/soundarya-vardhini",
+    "label": "Soundarya Vardhini",
+    "parent": "P34",
+    "order": 35,
+    "kind": "TopicArticle"
+  },
+  {
+    "id": "P37",
+    "path": "/services/ayurveda/specialities",
+    "label": "Specialities",
+    "parent": "P34",
+    "order": 36,
+    "kind": "TopicArticle"
+  },
+  {
+    "id": "P38",
+    "path": "/services/ayurveda/diseases",
+    "label": "Diseases",
+    "parent": "P34",
+    "order": 37,
+    "kind": "TopicArticle"
+  },
+  {
+    "id": "P39",
+    "path": "/services/ayurveda/de-stress",
+    "label": "De-Stress",
+    "parent": "P34",
+    "order": 38,
+    "kind": "TopicArticle"
+  },
+  {
+    "id": "P40",
+    "path": "/services/physiotherapy",
+    "label": "Physiotherapy",
+    "parent": "",
+    "order": 39,
+    "kind": "ServiceIndex"
+  },
+  {
+    "id": "P41",
+    "path": "/contact",
+    "label": "Contact Us",
+    "parent": "",
+    "order": 40,
+    "kind": "ContactDirectory"
+  },
+  {
+    "id": "P42",
+    "path": "/payment",
+    "label": "Payment",
+    "parent": "",
+    "order": 41,
+    "kind": "PaymentPreview"
+  }
+]

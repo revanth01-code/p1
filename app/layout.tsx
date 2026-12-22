@@ -1,0 +1,75 @@
+import "./globals.css";
+import localFont from "next/font/local";
+import Link from "next/link";
+import { Header, Brand } from "../components/Header";
+import { services, get } from "../components/catalog";
+const sans = localFont({
+  src: "../node_modules/next/dist/next-devtools/server/font/geist-latin.woff2",
+  variable: "--sans",
+  weight: "100 900",
+  display: "swap",
+});
+export const metadata = {
+  title: "Alovia Healthcare | Aesthetics & Wellness",
+  description:
+    "Explore cosmetic care, physiotherapy and Ayurveda with Alovia Healthcare.",
+  robots: { index: false, follow: false },
+};
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en-IN">
+      <body className={sans.variable}>
+        <a className="skip" href="#main">
+          Skip to content
+        </a>
+        <Header />
+        <main id="main">{children}</main>
+        <footer>
+          <div className="wrap">
+            <div className="columns">
+              <div>
+                <Brand />
+                <p>
+                  Healthcare, aesthetics
+                  <br />
+                  and wellness
+                </p>
+              </div>
+              {[
+                [
+                  "Information",
+                  ...["P02", "P03", "P41", "P49", "P50", "P42"].map(get),
+                ],
+                ["Services", ...services],
+              ].map(([title, ...links]) => (
+                <div key={String(title)}>
+                  <strong>{String(title)}</strong>
+                  {links.map(
+                    (p) =>
+                      typeof p !== "string" && (
+                        <Link key={p.id} href={p.path}>
+                          {p.label}
+                        </Link>
+                      ),
+                  )}
+                </div>
+              ))}
+              <div>
+                <strong>Reach us</strong>
+                <Link href="/contact">Contact information ↗</Link>
+                <p>
+                  Phone, email, address and social profiles await confirmation.
+                </p>
+                <Link href="/#consult">Consultation preview ↗</Link>
+              </div>
+            </div>
+            <small>
+              Alovia Healthcare · Internal preview only · No bookings or
+              payments · AI illustrations depict fictional people and settings.
+            </small>
+          </div>
+        </footer>
+      </body>
+    </html>
+  );
+}
