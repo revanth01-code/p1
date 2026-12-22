@@ -13,7 +13,7 @@ import {
 import { Art, Topics } from "../../components/Common";
 import { artworkStyle } from "../../components/artwork";
 import { Payment, Review } from "../../components/Demos";
-import { Stage, ScrollArt } from "../../components/Stage";
+import { Stage, ScrollArt } from "../../components/ServiceExperience";
 type Props = { params: Promise<{ path: string[] }> };
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -37,7 +37,12 @@ function Categories({ except }: { except?: Page }) {
           {services
             .filter((p) => p !== except)
             .map((p) => (
-              <Link key={p.id} className="direct" href={p.path}>
+              <Link
+                prefetch={false}
+                key={p.id}
+                className="direct"
+                href={p.path}
+              >
                 {p.label}
                 <ArrowUpRight />
               </Link>
@@ -75,10 +80,20 @@ export default async function Destination(props: Props) {
         <ScrollArt />
         <div className="wrap">
           <nav aria-label="Breadcrumb" className="crumb">
-            <Link href="/">Home</Link>
-            {family && <Link href="/#services">Services</Link>}
+            <Link prefetch={false} href="/">
+              Home
+            </Link>
+            {family && (
+              <Link prefetch={false} href="/#services">
+                Services
+              </Link>
+            )}
             {page.parent && (
-              <Link transitionTypes={["up"]} href={get(page.parent).path}>
+              <Link
+                prefetch={false}
+                transitionTypes={["up"]}
+                href={get(page.parent).path}
+              >
                 {get(page.parent).label}
               </Link>
             )}
@@ -104,11 +119,12 @@ export default async function Destination(props: Props) {
                   "Full details for this topic are unavailable in this preview."}
               </p>
               {legal ? (
-                <Link className="inline" href="/">
+                <Link prefetch={false} className="inline" href="/">
                   Return home <ArrowUpRight size={18} />
                 </Link>
               ) : (
                 <Link
+                  prefetch={false}
                   className="pill"
                   href={family ? "/#consult-" + family.id : "/#consult"}
                 >
@@ -116,7 +132,7 @@ export default async function Destination(props: Props) {
                 </Link>
               )}
               {page.id === "P02" && (
-                <Link className="inline" href="/reviews">
+                <Link prefetch={false} className="inline" href="/reviews">
                   Review <ArrowUpRight size={18} />
                 </Link>
               )}
@@ -162,6 +178,7 @@ export default async function Destination(props: Props) {
               <Topics page={family} except={page.id} />
               {!service && (
                 <Link
+                  prefetch={false}
                   className="inline"
                   transitionTypes={["up"]}
                   href={family.path}

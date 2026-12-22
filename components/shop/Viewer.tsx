@@ -1,7 +1,15 @@
 "use client";
+import { canRender } from "../rendering";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useRef, useState, useEffect, Component, type ReactNode } from "react";
+import {
+  useRef,
+  useState,
+  useEffect,
+  useCallback,
+  Component,
+  type ReactNode,
+} from "react";
 import {
   Rotate3D,
   RotateCcw,
@@ -10,8 +18,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import type { ScrollTrigger } from "gsap/ScrollTrigger";
 import { photo, type Product } from "./products";
 const Bottle = dynamic(() => import("./Bottle"), { ssr: false });
 class SafeScene extends Component<{ children: ReactNode; fail: () => void }> {
@@ -54,36 +61,36 @@ export default function Viewer({
     [view, pick] = useState(0),
     [zoom, scale] = useState(1);
   const start = useRef<number | null>(null);
-  const fail = () => {
+  const ready = useCallback(() => show(true), []);
+  const fail = useCallback(() => {
     pose.current.instant = true;
     setLive(false);
     show(false);
-  };
+  }, []);
   useEffect(() => {
     const el = box.current!,
       t = pose.current;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
     let trigger: ScrollTrigger | undefined;
     let capable = false;
-    function setup() {
+    let prev = 0;
+    let revision = 0;
+    async function setup() {
+      const current = ++revision;
       trigger?.kill();
-      const gl =
-        !reduce.matches &&
-        window.WebGL2RenderingContext &&
-        document.createElement("canvas").getContext("webgl2");
-      capable = !!gl;
-      if (gl) gl.getExtension("WEBGL_lose_context")?.loseContext();
+      capable = !reduce.matches;
       if (!capable) {
         fail();
         return;
       }
       if (hero || story) {
-        gsap.registerPlugin(ScrollTrigger);
-        let prev = 0;
+        const { ScrollTrigger } = await import("./story");
+        if (current !== revision) return;
+
         trigger = ScrollTrigger.create({
           trigger: story ? el.parentElement! : el,
           start: story ? "top bottom" : "top top",
-          end: story ? "bottom top" : "bottom top",
+          end: "bottom top",
           onUpdate: ({ progress: p }) => {
             t.angle += (p - prev) * (story ? Math.PI * 2 : 1.9);
             prev = p;
@@ -92,35 +99,41 @@ export default function Viewer({
             t.y = story ? -p * 0.7 : p * 0.36;
             t.light = -4 + p * 8;
             el.style.setProperty("--drift", p * 80 + "px");
-            t.draw?.();
+            if (t.visible && !document.hidden) t.draw?.();
           },
         });
       }
     }
-    setup();
+    void setup();
     const obs = new IntersectionObserver(
       ([entry]) => {
         t.visible = entry.isIntersecting;
         if (t.visible) {
-          if (capable) setLive(true);
+          if (capable && canRender()) setLive(true);
           t.draw?.();
         }
       },
-      { rootMargin: "100px" },
+      { rootMargin: "0px" },
     );
     obs.observe(el);
+    const visibility = () => {
+      if (!document.hidden && t.visible) t.draw?.();
+    };
+    document.addEventListener("visibilitychange", visibility);
     const change = () => {
-      setup();
+      void setup();
       obs.unobserve(el);
       obs.observe(el);
     };
     reduce.addEventListener("change", change);
     return () => {
+      revision++;
       obs.disconnect();
+      document.removeEventListener("visibilitychange", visibility);
       trigger?.kill();
       reduce.removeEventListener("change", change);
     };
-  }, [hero, story]);
+  }, [hero, story, fail]);
   function rotate(by: number) {
     if (!loaded) {
       pick((i) => (i + (by > 0 ? 1 : 2)) % 3);
@@ -203,7 +216,8 @@ export default function Viewer({
             src={photo(product, variant, view)}
             alt={product.name + " " + product.sizes[variant] + " ml"}
             fill
-            priority={!story}
+            loading={story ? "lazy" : "eager"}
+            fetchPriority={story ? "auto" : "high"}
             draggable={false}
           />
         </div>
@@ -213,7 +227,7 @@ export default function Viewer({
               product={product}
               variant={variant}
               pose={pose}
-              ready={() => show(true)}
+              ready={ready}
               fail={fail}
             />
           </SafeScene>

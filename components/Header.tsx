@@ -7,7 +7,7 @@ import { primary, childrenOf } from "./catalog";
 import { CartButton } from "./shop/Bag";
 export function Brand() {
   return (
-    <Link href="/" className="brand" aria-label="Alovia home">
+    <Link prefetch={false} href="/" className="brand" aria-label="Alovia home">
       <svg viewBox="0 0 60 52" aria-hidden>
         {[1, -1].map((n) => (
           <g
@@ -42,13 +42,13 @@ export function Header() {
     function resize() {
       if (innerWidth >= 1200 && dialog.current?.open) close();
     }
-    document.addEventListener("pointerdown", outside);
+    if (open) document.addEventListener("pointerdown", outside);
     window.addEventListener("resize", resize);
     return () => {
       document.removeEventListener("pointerdown", outside);
       window.removeEventListener("resize", resize);
     };
-  }, []);
+  }, [open]);
   function nav(mode: string) {
     return (
       <nav aria-label={mode === "desktop" ? "Main" : "Mobile"}>
@@ -63,6 +63,7 @@ export function Header() {
               ].map(([title, url]) => (
                 <li key={url}>
                   <Link
+                    prefetch={false}
                     href={url}
                     onClick={close}
                     aria-current={path === url ? "page" : undefined}
@@ -94,6 +95,7 @@ export function Header() {
                     }}
                   >
                     <Link
+                      prefetch={false}
                       href={p.path}
                       onClick={close}
                       aria-current={path === p.path ? "page" : undefined}
@@ -119,7 +121,11 @@ export function Header() {
                           <ul>
                             {kids.map((k) => (
                               <li key={k.id}>
-                                <Link href={k.path} onClick={close}>
+                                <Link
+                                  prefetch={false}
+                                  href={k.path}
+                                  onClick={close}
+                                >
                                   {k.label}
                                   <ArrowUpRight size={16} />
                                 </Link>
@@ -134,7 +140,7 @@ export function Header() {
               })}
           {!shop && (
             <li>
-              <Link href="/shop" onClick={close}>
+              <Link prefetch={false} href="/shop" onClick={close}>
                 Shop
               </Link>
             </li>
@@ -151,7 +157,12 @@ export function Header() {
         {shop ? (
           <CartButton />
         ) : (
-          <Link className="pill" href="/#consult" onClick={close}>
+          <Link
+            prefetch={false}
+            className="pill"
+            href="/#consult"
+            onClick={close}
+          >
             Consultation <ArrowUpRight size={17} />
           </Link>
         )}
@@ -178,7 +189,9 @@ export function Header() {
         </div>
       </dialog>
       <noscript>
-        <Link href="/#directory">Service directory</Link>
+        <Link prefetch={false} href="/#directory">
+          Service directory
+        </Link>
       </noscript>
     </header>
   );

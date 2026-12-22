@@ -1,4 +1,5 @@
 "use client";
+import { canRender } from "./rendering";
 import dynamic from "next/dynamic";
 import {
   useRef,
@@ -83,7 +84,6 @@ export function Stage({ initial }: { initial?: number }) {
     [live, show] = useState(false);
   const ready = useCallback(() => {
     show(true);
-    ScrollTrigger.refresh();
   }, []);
   const bind = useCallback((draw: () => void) => {
     control.current.draw = draw;
@@ -103,27 +103,16 @@ export function Stage({ initial }: { initial?: number }) {
     });
     observer.observe(node);
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      let stop = () => {};
-      const nav = navigator as Navigator & {
-        deviceMemory?: number;
-        connection?: { saveData?: boolean };
-      };
-      if ((nav.deviceMemory ?? 8) > 2 && !nav.connection?.saveData) {
-        const near = new IntersectionObserver(
-          ([entry]) => {
-            if (!entry.isIntersecting) return;
-            near.disconnect();
-            const gl = document.createElement("canvas").getContext("webgl2");
-            if (gl) {
-              gl.getExtension("WEBGL_lose_context")?.loseContext();
-              enable(true);
-            }
-          },
-          { rootMargin: "750px" },
-        );
-        near.observe(node);
-        stop = () => near.disconnect();
-      }
+      const near = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) return;
+          near.disconnect();
+          if (canRender()) enable(true);
+        },
+        { rootMargin: "300px" },
+      );
+      near.observe(node);
+
       const update = (p: number) => {
         s.p = p;
         if (s.visible) s.draw();
@@ -136,17 +125,12 @@ export function Stage({ initial }: { initial?: number }) {
         onRefresh: (self) => update(self.progress),
       });
       return () => {
-        stop();
+        near.disconnect();
         lost();
         update(0);
       };
     });
-    let mounted = true;
-    document.fonts.ready.then(() => {
-      if (mounted) ScrollTrigger.refresh();
-    });
     return () => {
-      mounted = false;
       observer.disconnect();
       mm.revert();
     };
@@ -222,7 +206,7 @@ export function Stage({ initial }: { initial?: number }) {
               }}
               onPointerMove={(e) => {
                 const s = control.current;
-                if (!e.isPrimary) return;
+                if (!live || !e.isPrimary) return;
                 if (s.drag) {
                   s.target = s.base =
                     s.drag.base + (e.clientX - s.drag.x) * 0.011;
@@ -348,10 +332,15 @@ export function ScrollArt() {
     );
     let active = true;
     const images = Array.from(document.images).filter(
-      (img) => !img.width || !img.height,
+      (img) => !img.complete && (!img.width || !img.height),
     );
+    let pending = 0;
     const refresh = () => {
-      if (active) ScrollTrigger.refresh();
+      if (active && !pending)
+        pending = requestAnimationFrame(() => {
+          pending = 0;
+          ScrollTrigger.refresh();
+        });
     };
     images.forEach((img) =>
       img.addEventListener("load", refresh, { once: true }),
@@ -442,6 +431,7 @@ export function ScrollArt() {
     });
     return () => {
       active = false;
+      cancelAnimationFrame(pending);
       images.forEach((img) => img.removeEventListener("load", refresh));
       mm.revert();
     };

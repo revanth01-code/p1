@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useEffect, useState } from "react";
+import { useRef, useEffect } from "react";
 import { create } from "zustand";
 import Link from "next/link";
 import Image from "next/image";
@@ -48,17 +48,16 @@ export function Quantity({ n, set }: { n: number; set: (n: number) => void }) {
   );
 }
 export function CartButton() {
-  const { dialog, lines } = useBag();
+  const count = useBag((state) =>
+    Object.values(state.lines).reduce((a, b) => a + b, 0),
+  );
   return (
     <button
       className="bagBtn"
       aria-label="Open cart"
-      onClick={() => dialog?.showModal()}
+      onClick={() => useBag.getState().dialog?.showModal()}
     >
-      <ShoppingBag size={20} />{" "}
-      <span aria-live="polite">
-        {Object.values(lines).reduce((a, b) => a + b, 0)}
-      </span>
+      <ShoppingBag size={20} /> <span aria-live="polite">{count}</span>
     </button>
   );
 }
@@ -86,7 +85,11 @@ function Contents({ checkout = false }) {
             style={{ background: p.surface }}
           />
           <div>
-            <Link href={"/shop/" + p.slug} onClick={() => dialog?.close()}>
+            <Link
+              prefetch={false}
+              href={"/shop/" + p.slug}
+              onClick={() => dialog?.close()}
+            >
               {p.name}
             </Link>
             <small>
@@ -100,7 +103,7 @@ function Contents({ checkout = false }) {
               aria-label={"Remove " + p.name + " " + size + " ml"}
               onClick={() => {
                 change(id, 0);
-                dialog?.querySelector("button")?.focus();
+                if (dialog?.open) dialog.querySelector("button")?.focus();
               }}
             >
               <Trash2 size={17} />
@@ -125,6 +128,7 @@ function Contents({ checkout = false }) {
           </div>
           {!checkout && (
             <Link
+              prefetch={false}
               className="pill"
               href="/shop/checkout"
               onClick={() => dialog?.close()}
@@ -137,6 +141,7 @@ function Contents({ checkout = false }) {
         <p>Your cart is empty.</p>
       )}
       <Link
+        prefetch={false}
         href="/shop#collection"
         className="inline"
         onClick={() => dialog?.close()}
@@ -187,11 +192,7 @@ export function Drawer() {
   );
 }
 export function Checkout() {
-  const [ready, set] = useState(false);
-  useEffect(() => {
-    const id = requestAnimationFrame(() => set(true));
-    return () => cancelAnimationFrame(id);
-  }, []);
+  const ready = useBag((state) => !!state.dialog);
   return (
     <div className="checkout">
       <span className="eyebrow">Store demo</span>
@@ -200,7 +201,7 @@ export function Checkout() {
         Review your sample order. This is the last step. No personal details,
         payment or order will be submitted.
       </p>
-      {ready && <Contents checkout />}
+      <div className="checkoutReserve">{ready && <Contents checkout />}</div>
     </div>
   );
 }

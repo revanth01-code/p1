@@ -3,10 +3,27 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, ArrowUpRight, Plus, Star } from "lucide-react";
-import { motion, MotionConfig } from "motion/react";
+
 import Viewer from "./Viewer";
 import { add, Quantity } from "./Bag";
 import { products, money, photo, type Product } from "./products";
+function revealCard(card: HTMLElement | null) {
+  if (!card || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    card.animate(
+      [
+        { opacity: 0, transform: "translateY(12px)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 350, easing: "ease-out" },
+    );
+  });
+  observer.observe(card);
+  return () => observer.disconnect();
+}
 function Rating({ p }: { p: Product }) {
   return (
     <span className="rating">
@@ -44,14 +61,8 @@ function Collection({ except }: { except?: Product }) {
               (filter === "All" || filter === p.category),
           )
           .map((p) => (
-            <motion.article
-              key={p.slug}
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.35 }}
-            >
-              <Link href={"/shop/" + p.slug}>
+            <article key={p.slug} ref={revealCard}>
+              <Link prefetch={false} href={"/shop/" + p.slug}>
                 <div className="pack" style={{ backgroundColor: p.surface }}>
                   <span>{p.type}</span>
                   <ArrowUpRight />
@@ -66,7 +77,7 @@ function Collection({ except }: { except?: Product }) {
               >
                 <Plus />
               </button>
-            </motion.article>
+            </article>
           ))}
       </div>
     </section>
@@ -87,7 +98,7 @@ function Answers({ pairs }: { pairs: string[][] }) {
 export function Shop() {
   const p = products[0];
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       <section className="shopHero">
         <div className="wrap">
           <div className="pitch">
@@ -102,7 +113,7 @@ export function Shop() {
               <Link className="pill" href="/shop/dewdrop-serum">
                 Shop serum <ArrowRight size={18} />
               </Link>
-              <Link className="inline" href="#collection">
+              <Link prefetch={false} className="inline" href="#collection">
                 Shop all
               </Link>
             </div>
@@ -129,7 +140,7 @@ export function Shop() {
             A soft squeeze bulb sits above a polished rose gold collar. Turn the
             bottle yourself to see the details.
           </p>
-          <Link className="inline" href="/shop/dewdrop-serum">
+          <Link prefetch={false} className="inline" href="/shop/dewdrop-serum">
             Explore in 3D <ArrowRight size={17} />
           </Link>
         </div>
@@ -170,16 +181,16 @@ export function Shop() {
           ]}
         />
       </section>
-    </MotionConfig>
+    </>
   );
 }
 export function Detail({ product: p }: { product: Product }) {
   const [v, choose] = useState(0),
     [n, set] = useState(1);
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       <div className="wrap">
-        <Link href="/shop#collection" className="back">
+        <Link prefetch={false} href="/shop#collection" className="back">
           ← Collection
         </Link>
         <div className="purchase">
@@ -254,6 +265,6 @@ export function Detail({ product: p }: { product: Product }) {
         </div>
       </div>
       <Collection except={p} />
-    </MotionConfig>
+    </>
   );
 }

@@ -54,7 +54,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   {links.map(
                     (p) =>
                       typeof p !== "string" && (
-                        <Link key={p.id} href={p.path}>
+                        <Link prefetch={false} key={p.id} href={p.path}>
                           {p.label}
                         </Link>
                       ),
@@ -63,11 +63,15 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               ))}
               <div>
                 <strong>Reach us</strong>
-                <Link href="/contact">Contact information ↗</Link>
+                <Link prefetch={false} href="/contact">
+                  Contact information ↗
+                </Link>
                 <p>
                   Phone, email, address and social profiles await confirmation.
                 </p>
-                <Link href="/#consult">Consultation preview ↗</Link>
+                <Link prefetch={false} href="/#consult">
+                  Consultation preview ↗
+                </Link>
               </div>
             </div>
             <small>

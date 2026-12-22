@@ -699,3 +699,8 @@
     padding: 0 4px;
   }
 }
+
+/* Reserve a summary row while browser storage is read on direct loads. */
+.checkoutReserve {
+  min-height: 282px;
+}

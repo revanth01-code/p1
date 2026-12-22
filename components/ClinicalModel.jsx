@@ -1,4 +1,5 @@
 "use client";
+import { pixelRatioLimit } from "./rendering";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
@@ -81,7 +82,7 @@ function Solid({ at, size, color = "#f4e1c7", shape = "sphere", metal = 0 }) {
   return (
     <mesh position={at} scale={size}>
       {shape === "sphere" ? (
-        <sphereGeometry args={[1, 28, 18]} />
+        <sphereGeometry args={size[0] < 0.2 ? [1, 20, 14] : [1, 28, 18]} />
       ) : shape === "box" ? (
         <Bevel />
       ) : profiles[shape] ? (
@@ -277,7 +278,8 @@ function Scene({ control, ready, lost, bind, index, positionPin }) {
   const body = useRef(),
     key = useRef(),
     shin = useRef();
-  const { invalidate, gl } = useThree();
+  const invalidate = useThree((s) => s.invalidate),
+    gl = useThree((s) => s.gl);
   const env = useMemo(() => studio(), []);
   const angle = useRef(0);
   useEffect(() => {
@@ -292,7 +294,16 @@ function Scene({ control, ready, lost, bind, index, positionPin }) {
     };
   }, [bind, gl, invalidate, env, lost]);
   const shown = useRef(false);
+  const frame = useRef(0);
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(frame.current);
+      shown.current = false;
+    },
+    [],
+  );
   useFrame(({ camera, size }, dt) => {
+    if (!control.current.visible) return;
     const s = control.current,
       p = s.p,
       sweep = sin(p * PI);
@@ -345,7 +356,7 @@ function Scene({ control, ready, lost, bind, index, positionPin }) {
     );
     if (!shown.current) {
       shown.current = true;
-      requestAnimationFrame(ready);
+      frame.current = requestAnimationFrame(ready);
     }
     if (
       (Math.abs(s.target - angle.current) > 0.0005 ||
@@ -410,7 +421,7 @@ export default function ClinicalModel(props) {
     <Canvas
       frameloop="demand"
       camera={{ fov: 36, position: [0, 0, 11] }}
-      dpr={[1, matchMedia("(pointer:coarse)").matches ? 1.25 : 1.6]}
+      dpr={[1, pixelRatioLimit()]}
       gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
     >
       <Scene {...props} />

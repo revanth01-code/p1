@@ -1,4 +1,5 @@
 "use client";
+import { pixelRatioLimit } from "../rendering";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import {
@@ -18,7 +19,8 @@ function paint(w, h, draw) {
   return tex;
 }
 function studio() {
-  const tex = paint(1024, 512, (c) => {
+  const tex = paint(512, 256, (c) => {
+    c.scale(0.5, 0.5);
     c.fillStyle = "#2e171d";
     c.fillRect(0, 0, 1024, 512);
     for (const [x, w, color] of [
@@ -67,6 +69,54 @@ function label(p, v) {
     }
   });
 }
+const profiles = [
+  [
+    [0, -2],
+    [0.65, -2],
+    [0.708, -1.98],
+    [0.74, -1.92],
+    [0.74, 0.45],
+    [0.73, 0.54],
+    [0.69, 0.603],
+    [0.62, 0.64],
+    [0.44, 0.67],
+    [0.41, 0.75],
+    [0.41, 0.84],
+    [0, 0.84],
+  ],
+  [
+    [0.736, -1.84],
+    [0.748, -1.88],
+    [0.745, -1.96],
+    [0.71, -2.01],
+    [0.62, -2.02],
+    [0, -2.02],
+  ].reverse(),
+  [
+    [0, 0.715],
+    [0.495, 0.715],
+    [0.52, 0.735],
+    [0.52, 0.79],
+    [0.509, 0.8],
+    [0.522, 0.81],
+    [0.522, 1.27],
+    [0.51, 1.3],
+    [0.29, 1.31],
+    [0, 1.31],
+  ],
+  [
+    [0, 1.3],
+    [0.3, 1.3],
+    [0.29, 1.34],
+    [0.251, 1.38],
+    [0.24, 1.84],
+    [0.228, 1.91],
+    [0.2, 1.97],
+    [0.15, 2.02],
+    [0.09, 2.05],
+    [0, 2.065],
+  ],
+];
 function Shape({ points, material }) {
   const profile = useMemo(
     () => points.map(([r, y]) => new Vector2(r, y)),
@@ -79,10 +129,15 @@ function Shape({ points, material }) {
     </mesh>
   );
 }
-function Vessel({ product: p, variant: v, pose, ready }) {
+function Vessel({ product: p, variant: v, pose, ready, fail }) {
   const body = useRef(),
     light = useRef(),
     invalidate = useThree((s) => s.invalidate);
+  const canvas = useThree((s) => s.gl.domElement);
+  useEffect(() => {
+    canvas.addEventListener("webglcontextlost", fail);
+    return () => canvas.removeEventListener("webglcontextlost", fail);
+  }, [canvas, fail]);
   const envMap = useMemo(() => studio(), []);
   const print = useMemo(() => label(p, v), [p, v]);
   useEffect(() => () => print.dispose(), [print]);
@@ -98,7 +153,7 @@ function Vessel({ product: p, variant: v, pose, ready }) {
   useFrame(({ camera }, delta) => {
     const t = pose.current,
       g = body.current;
-    if (!t.visible) return;
+    if (!t.visible || document.hidden) return;
     const k = t.instant ? 1 : 1 - Math.exp(-12 * Math.min(delta, 0.08));
     const move = (a, b) => a + (b - a) * k;
     g.rotation.y = move(g.rotation.y, t.angle);
@@ -144,66 +199,18 @@ function Vessel({ product: p, variant: v, pose, ready }) {
       <directionalLight ref={light} position={[-4, 6, 5]} intensity={1.65} />
       <directionalLight position={[5, 2, -3]} intensity={2.4} color="#ffdfd3" />
       <group ref={body} rotation-order="ZXY">
+        <Shape points={profiles[0]} material={glass} />
         <Shape
-          points={[
-            [0, -2],
-            [0.65, -2],
-            [0.708, -1.98],
-            [0.74, -1.92],
-            [0.74, 0.45],
-            [0.73, 0.54],
-            [0.69, 0.603],
-            [0.62, 0.64],
-            [0.44, 0.67],
-            [0.41, 0.75],
-            [0.41, 0.84],
-            [0, 0.84],
-          ]}
-          material={glass}
-        />
-        <Shape
-          points={[
-            [0.736, -1.84],
-            [0.748, -1.88],
-            [0.745, -1.96],
-            [0.71, -2.01],
-            [0.62, -2.02],
-            [0, -2.02],
-          ].reverse()}
+          points={profiles[1]}
           material={{ ...metal, color: p.tone, roughness: 0.21 }}
         />
         <mesh position={[0, -0.695, 0]}>
           <cylinderGeometry args={[0.742, 0.742, 2.32, 96, 1, true, Math.PI]} />
           <meshBasicMaterial map={print} transparent depthWrite={false} />
         </mesh>
+        <Shape points={profiles[2]} material={metal} />
         <Shape
-          points={[
-            [0, 0.715],
-            [0.495, 0.715],
-            [0.52, 0.735],
-            [0.52, 0.79],
-            [0.509, 0.8],
-            [0.522, 0.81],
-            [0.522, 1.27],
-            [0.51, 1.3],
-            [0.29, 1.31],
-            [0, 1.31],
-          ]}
-          material={metal}
-        />
-        <Shape
-          points={[
-            [0, 1.3],
-            [0.3, 1.3],
-            [0.29, 1.34],
-            [0.251, 1.38],
-            [0.24, 1.84],
-            [0.228, 1.91],
-            [0.2, 1.97],
-            [0.15, 2.02],
-            [0.09, 2.05],
-            [0, 2.065],
-          ]}
+          points={profiles[3]}
           material={{
             color: "#fff4eb",
             roughness: 0.55,
@@ -218,16 +225,11 @@ function Vessel({ product: p, variant: v, pose, ready }) {
 export default function Bottle(props) {
   return (
     <Canvas
-      dpr={[1, 1.6]}
+      dpr={[1, pixelRatioLimit()]}
       flat
       gl={{ alpha: true, antialias: true, toneMapping: NoToneMapping }}
       camera={{ position: [0, 0, 7.8], fov: 36 }}
       frameloop="demand"
-      onCreated={({ gl }) =>
-        gl.domElement.addEventListener("webglcontextlost", props.fail, {
-          once: true,
-        })
-      }
     >
       <Vessel {...props} />
     </Canvas>
