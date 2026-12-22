@@ -458,3 +458,43 @@ summary {
     translate: none !important;
   }
 }
+
+@media (min-width: 721px) and (max-width: 1100px) and (orientation: portrait) {
+  .clinic {
+    min-height: 64vw;
+  }
+  .lead {
+    padding-block: 48px;
+  }
+  .studyLink {
+    left: 58%;
+    bottom: 5%;
+  }
+}
+@media (max-width: 900px) {
+  .preview img {
+    object-position: center 40%;
+  }
+}
+@media (max-width: 720px) and (orientation: portrait) {
+  .preview {
+    max-height: 45svh;
+    scroll-margin-top: 12px;
+  }
+}
+@media (min-width: 901px) {
+  .preview p {
+    font-size: clamp(15px, 1.16vw, 21px);
+  }
+}
+@media (max-width: 360px) {
+  .lead .actions {
+    gap: 5px;
+  }
+  .lead .pill {
+    padding-inline: 6px;
+  }
+  .lead .actions svg {
+    width: 14px;
+  }
+}

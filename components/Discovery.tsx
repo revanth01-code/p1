@@ -67,10 +67,11 @@ export function Discovery() {
                 className="service"
                 key={p.id}
                 data-active={active === i}
-                onPointerEnter={(e) => {
+                onPointerMove={(e) => {
                   if (
                     e.pointerType === "mouse" &&
-                    !root.current?.querySelector(":focus-visible")
+                    (e.movementX !== 0 || e.movementY !== 0) &&
+                    active !== i
                   )
                     choose(i);
                 }}

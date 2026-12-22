@@ -268,9 +268,9 @@ const landmarks = [
   [0.72, -0.18, 0.96],
   [-0.25, -0.71, 1.2],
   [0.83, 0.65, 0.83],
-  [0, 0.22, 0.75],
+  [0, 0.22, 0.6],
 ];
-function Scene({ control, ready, lost, bind, index, pin }) {
+function Scene({ control, ready, lost, bind, index, positionPin }) {
   const point = useMemo(() => new Vector3(), []);
   const zoom = useRef(1);
 
@@ -322,21 +322,20 @@ function Scene({ control, ready, lost, bind, index, pin }) {
     camera.lookAt(0, 0, 0);
     key.current.position.set(-4 + 7 * p, 5, 4);
     key.current.intensity = 2.1 + 0.45 * sweep;
-    if (pin.current) {
+    if (s.visible) {
       camera.updateMatrixWorld();
       body.current
         .localToWorld(point.fromArray(landmarks[index]))
         .project(camera);
       const x = ((point.x + 1) * size.width) / 2,
         y = ((1 - point.y) * size.height) / 2;
-      pin.current.style.transform = "translate3d(" + x + "px," + y + "px,0)";
       const visible =
         x > 15 &&
         x < size.width - 15 &&
         y > 16 &&
         y < size.height - 16 &&
         Math.cos(yaw + (index === 3 ? 0.3 : 0)) > 0;
-      pin.current.style.visibility = visible ? "visible" : "hidden";
+      positionPin(x, y, visible);
     }
     gl.domElement.setAttribute(
       "data-pose",

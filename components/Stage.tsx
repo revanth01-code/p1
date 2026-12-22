@@ -62,6 +62,12 @@ export function Stage({ initial }: { initial?: number }) {
     page = services[i];
   const [marked, mark] = useState(false);
   const pin = useRef<HTMLButtonElement>(null);
+  const positionPin = useCallback((x: number, y: number, visible: boolean) => {
+    const node = pin.current;
+    if (!node) return;
+    node.style.transform = "translate3d(" + x + "px," + y + "px,0)";
+    node.style.visibility = visible ? "visible" : "hidden";
+  }, []);
   const el = useRef<HTMLDivElement>(null);
   const control = useRef({
     p: 0,
@@ -242,7 +248,7 @@ export function Stage({ initial }: { initial?: number }) {
                 <Guard onFail={lost}>
                   <Model
                     index={index}
-                    pin={pin}
+                    positionPin={positionPin}
                     bind={bind}
                     control={control}
                     ready={ready}
