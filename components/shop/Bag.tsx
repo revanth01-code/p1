@@ -13,7 +13,7 @@ export const useBag = create<{
   local: boolean;
 }>(() => ({ lines: {}, dialog: null, local: true }));
 const key = (p: Product, v: number) => p.slug + "-" + v;
-function change(id: string, n: number) {
+export function change(id: string, n: number) {
   const lines = { ...useBag.getState().lines };
   if (n > 0) lines[id] = n;
   else delete lines[id];
@@ -61,7 +61,7 @@ export function CartButton() {
     </button>
   );
 }
-function Contents({ checkout = false }) {
+export function Contents({ checkout = false }) {
   const { lines, dialog, local } = useBag();
   const total = products.reduce(
     (sum, p) =>
@@ -187,21 +187,16 @@ export function Drawer() {
         </div>
         <p>Demo products and prices only. No payment or delivery.</p>
         <Contents />
+        <br />
+        <Link
+          prefetch={false}
+          href="/shop/orders"
+          className="inline"
+          onClick={() => ref.current?.close()}
+        >
+          Order history
+        </Link>
       </div>
     </dialog>
-  );
-}
-export function Checkout() {
-  const ready = useBag((state) => !!state.dialog);
-  return (
-    <div className="checkout">
-      <span className="eyebrow">Store demo</span>
-      <h1>Checkout preview</h1>
-      <p>
-        Review your sample order. This is the last step. No personal details,
-        payment or order will be submitted.
-      </p>
-      <div className="checkoutReserve">{ready && <Contents checkout />}</div>
-    </div>
   );
 }

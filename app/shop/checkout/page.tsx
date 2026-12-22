@@ -1,1 +1,3 @@
-export { Checkout as default } from "../../../components/shop/Bag";
+import Checkout from "../../../components/shop/checkout/Checkout";
+import "../checkout.css";
+export default Checkout;
