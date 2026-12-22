@@ -1,14 +1,12 @@
 node_modules
 .next
 *.tsbuildinfo
-test-results
 *.log
 .env*
 next-env.d.ts
 out/
 .vercel/
 .netlify/
-.env*
 *.pem
 *.key
 *.pfx
