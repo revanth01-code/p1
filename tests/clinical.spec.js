@@ -5,6 +5,9 @@ test("healthcare homepage", async ({ page }) => {
   const errors = [];
   await mount(page, errors);
   page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
+  });
   await page.goto("/");
   const save = async (name) => {
     await page.waitForTimeout(850);
