@@ -4,10 +4,10 @@ import sharp from "sharp";
 test("healthcare homepage", async ({ page }) => {
   const errors = [];
   await mount(page, errors);
-  page.on("pageerror", (e) => console.log(e.message));
+  page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
   const save = async (name) => {
-    await page.waitForTimeout(450);
+    await page.waitForTimeout(850);
     const buf = await page.screenshot({
       path: "screenshots/clinical/" + name + ".png",
     });
@@ -23,6 +23,18 @@ test("healthcare homepage", async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 1024 });
   await save("tablet");
   await page.setViewportSize({ width: 1440, height: 900 });
+  const hero = page.locator(".exam img");
+  const original = await hero.evaluate((e) => getComputedStyle(e).transform);
+  await page.evaluate(() => scrollTo(0, 360));
+  await save("hero-scroll");
+  expect(await hero.evaluate((e) => getComputedStyle(e).transform)).not.toBe(
+    original,
+  );
+  await page
+    .locator("#about")
+    .evaluate((e) => e.scrollIntoView({ block: "center" }));
+  await save("intro");
+  await page.evaluate(() => scrollTo(0, 0));
   await page.locator(".lead a").first().click();
   await save("directory");
   await page
@@ -34,6 +46,22 @@ test("healthcare homepage", async ({ page }) => {
   ).entries()) {
     await b.click();
     await save("study" + i);
+    const marker = page.locator(".pin");
+    await marker.click();
+    await expect(marker).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator(".modelTag")).not.toHaveText("Drag to rotate");
+    const depth = async () =>
+      Number(
+        (
+          await page.locator("canvas[data-pose]").getAttribute("data-pose")
+        ).split(",")[1],
+      );
+    const start = await depth();
+    await page.getByRole("button", { name: "Zoom in" }).click();
+    await expect.poll(depth).toBeLessThan(start - 0.25);
+    await save("detail" + i);
+    await page.getByRole("button", { name: "Reset rotation" }).click();
+    await expect.poll(depth).toBeCloseTo(start, 1);
   }
   await page.locator(".lead a").last().click();
   await expect(page.locator("#consult")).toBeInViewport();

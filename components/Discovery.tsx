@@ -67,8 +67,12 @@ export function Discovery() {
                 className="service"
                 key={p.id}
                 data-active={active === i}
-                onPointerMove={(e) => {
-                  if (e.pointerType === "mouse") choose(i);
+                onPointerEnter={(e) => {
+                  if (
+                    e.pointerType === "mouse" &&
+                    !root.current?.querySelector(":focus-visible")
+                  )
+                    choose(i);
                 }}
                 onFocus={() => choose(i)}
               >
@@ -77,7 +81,13 @@ export function Discovery() {
                   transition={{ type: "spring", stiffness: 460, damping: 28 }}
                   aria-label={"Preview " + p.label}
                   aria-pressed={active === i}
-                  onClick={() => choose(i)}
+                  onClick={() => {
+                    choose(i);
+                    if (matchMedia("(max-width:720px)").matches)
+                      root.current
+                        ?.querySelector(".preview")
+                        ?.scrollIntoView({ block: "nearest" });
+                  }}
                 >
                   <Eye size={18} />
                 </motion.button>

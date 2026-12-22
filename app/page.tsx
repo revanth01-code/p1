@@ -19,7 +19,11 @@ import { Discovery } from "../components/Discovery";
 import { Consult } from "../components/Demos";
 export default function Home() {
   return (
-    <ViewTransition enter="arrive" exit="depart" default="none">
+    <ViewTransition
+      enter="arrive"
+      exit={{ deeper: "recede", default: "none" }}
+      default="none"
+    >
       <div>
         <ScrollArt />
         <section className="clinic">

@@ -145,6 +145,9 @@ export function Stage({ initial }: { initial?: number }) {
       mm.revert();
     };
   }, [lost]);
+  useEffect(() => {
+    if (live) control.current.draw();
+  }, [live]);
   function zoom(step: number) {
     const s = control.current;
     s.zoom = Math.max(0.8, Math.min(1.45, s.zoom + step));
@@ -207,7 +210,7 @@ export function Stage({ initial }: { initial?: number }) {
               }}
               onPointerDown={(e) => {
                 const s = control.current;
-                if (!e.isPrimary || s.drag) return;
+                if (!live || !e.isPrimary || s.drag) return;
                 e.currentTarget.setPointerCapture(e.pointerId);
                 s.drag = { id: e.pointerId, x: e.clientX, base: s.base };
               }}
@@ -315,16 +318,32 @@ export function ScrollArt() {
           pan(0);
           rise(0);
         };
+        const button = hero.querySelector<HTMLElement>(".actions .pill")!;
+        const pull = gsap.quickTo(button, "x", {
+          duration: 0.3,
+          ease: "power3.out",
+        });
+        const attract = (e: PointerEvent) => {
+          const r = button.getBoundingClientRect();
+          pull(((e.clientX - r.left) / r.width - 0.5) * 10);
+        };
+        const release = () => pull(0);
+        button.addEventListener("pointermove", attract);
+        button.addEventListener("pointerleave", release);
         hero.addEventListener("pointermove", track);
         hero.addEventListener("pointerleave", reset);
         return () => {
+          button.removeEventListener("pointermove", attract);
+          button.removeEventListener("pointerleave", release);
           hero.removeEventListener("pointermove", track);
           hero.removeEventListener("pointerleave", reset);
         };
       },
     );
     let active = true;
-    const images = Array.from(document.images);
+    const images = Array.from(document.images).filter(
+      (img) => !img.width || !img.height,
+    );
     const refresh = () => {
       if (active) ScrollTrigger.refresh();
     };

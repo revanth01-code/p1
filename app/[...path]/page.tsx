@@ -67,8 +67,8 @@ export default async function Destination(props: Props) {
     <ViewTransition
       key={page.id}
       default="none"
-      enter={{ deeper: "deeper", default: "arrive" }}
-      exit="depart"
+      enter={{ deeper: "deeper", up: "returning", default: "arrive" }}
+      exit={{ deeper: "recede", default: "none" }}
     >
       <article>
         <ScrollArt />
@@ -77,7 +77,9 @@ export default async function Destination(props: Props) {
             <Link href="/">Home</Link>
             {family && <Link href="/#services">Services</Link>}
             {page.parent && (
-              <Link href={get(page.parent).path}>{get(page.parent).label}</Link>
+              <Link transitionTypes={["up"]} href={get(page.parent).path}>
+                {get(page.parent).label}
+              </Link>
             )}
             <span aria-current="page">{page.label}</span>
           </nav>
@@ -161,7 +163,11 @@ export default async function Destination(props: Props) {
               </h2>
               <Topics page={family} except={page.id} />
               {!service && (
-                <Link className="inline" href={family.path}>
+                <Link
+                  className="inline"
+                  transitionTypes={["up"]}
+                  href={family.path}
+                >
                   Back to {family.label} <ArrowUpRight size={17} />
                 </Link>
               )}

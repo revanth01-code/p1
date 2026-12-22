@@ -1,8 +1,9 @@
 import { test, expect } from "@playwright/test";
 import { mount } from "../scripts/export.mjs";
 import routes from "../components/routes.json";
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 const folder = "screenshots/clinical/";
+mkdirSync(folder, { recursive: true });
 const errors = [];
 const btn = (page, name) => page.getByRole("button", { name, exact: true });
 const shot = (page, name, fullPage = false) =>
@@ -301,6 +302,15 @@ test("axe checks and template captures", async ({ page }) => {
   for (const [name, path] of Object.entries({
     category: "/services/skin",
     treatment: route,
+    ...Object.fromEntries(
+      routes
+        .filter(
+          (p) =>
+            !p.parent && p.path.startsWith("/services/") && p.label !== "Skin",
+        )
+        .map((p) => [p.label, p.path]),
+    ),
+    hairTopic: "/services/hair/dandruff",
     about: "/about",
     review: "/reviews",
     payment: "/payment",
@@ -387,4 +397,3 @@ test("family links, preselection and topic coverage", async ({ page }) => {
     await expect(page.locator("#field2")).toHaveValue(p.label);
   }
 });
-

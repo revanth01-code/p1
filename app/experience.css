@@ -306,3 +306,155 @@
     left: 10px;
   }
 }
+.crumb a,
+.bar li > a,
+.mega a,
+.topics a,
+.service a,
+.inline,
+summary {
+  transition:
+    color 0.18s,
+    background-color 0.18s;
+}
+:is(.inline, .direct, .topics a, .mega a, .pill, .service a, .studyLink) svg {
+  transition: translate 0.25s var(--ease);
+}
+.field:focus-within label {
+  color: var(--wine);
+}
+.field select {
+  transition:
+    box-shadow 0.2s,
+    border-color 0.2s;
+}
+.field select:focus-visible {
+  box-shadow: 0 0 0 5px #7f001f12;
+}
+.form [data-phase="done"] {
+  border-left: 3px solid currentColor;
+  padding: 10px 14px;
+  background: #f6eee7;
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.inline, .direct, .topics a, .mega a, .pill, .service a, .studyLink):hover
+    svg:last-child {
+    translate: 3px -2px;
+  }
+  .mega a:hover,
+  .topics a:hover,
+  .crumb a:hover,
+  .bar nav li > a:hover {
+    color: var(--wine);
+    background: #7f001f08;
+    text-decoration: none;
+  }
+  .bar nav li > a {
+    background-image: linear-gradient(var(--wine), var(--wine));
+    background-size: 0 1px;
+    background-repeat: no-repeat;
+    background-position: left bottom;
+    transition: background-size 0.22s var(--ease);
+  }
+  .bar nav li > a:hover {
+    background-size: 100% 1px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes recede {
+    to {
+      transform: translateX(-2%);
+    }
+  }
+  ::view-transition-old(.recede) {
+    animation: recede 0.21s var(--ease) both;
+  }
+  ::view-transition-new(.returning) {
+    animation: recede 0.21s var(--ease) reverse;
+  }
+  ::view-transition-group(.morph) {
+    animation-timing-function: var(--ease);
+  }
+  @supports (transition-behavior: allow-discrete) {
+    .mega,
+    dialog {
+      transition:
+        opacity 0.18s,
+        transform 0.22s var(--ease),
+        display 0.22s allow-discrete,
+        overlay 0.22s allow-discrete;
+      animation: none;
+    }
+    .mega[hidden] {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+    dialog:not([open]) {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+    @starting-style {
+      .mega:not([hidden]) {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+      dialog[open] {
+        opacity: 0;
+        transform: translateX(100%);
+      }
+    }
+  }
+  @supports (interpolate-size: allow-keywords) {
+    details::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      overflow: clip;
+      transition:
+        block-size 0.23s var(--ease),
+        content-visibility 0.23s allow-discrete;
+    }
+    details[open]::details-content {
+      block-size: auto;
+    }
+  }
+}
+@media (min-width: 901px) {
+  #services {
+    padding-top: clamp(55px, 5vw, 90px);
+  }
+  .preview {
+    height: min(59svh, 600px);
+  }
+}
+@media (max-height: 540px) and (min-width: 601px) {
+  .demoBar {
+    line-height: 19px;
+  }
+  .lead p {
+    margin: 7px 0;
+  }
+  .lead .actions .pill {
+    min-height: 40px;
+  }
+  .studyLink {
+    font-size: 12px;
+    padding-inline: 10px;
+    gap: 4px;
+    min-height: 40px;
+    left: 53%;
+  }
+  .clinic small {
+    right: 5px;
+    bottom: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pin svg,
+  .pill,
+  button,
+  .quick a svg,
+  .inline {
+    transform: none !important;
+    translate: none !important;
+  }
+}

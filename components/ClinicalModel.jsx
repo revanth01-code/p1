@@ -315,7 +315,7 @@ function Scene({ control, ready, lost, bind, index, pin }) {
     camera.position.set(
       0.7 * sweep,
       0.48,
-      ((8.94 - 0.95 * sweep + 0.38 * p) *
+      ((8.94 - 0.95 * sweep + 0.38 * p - (index === 2 ? 1.15 : 0)) *
         Math.max(1, (1.08 * size.height) / size.width)) /
         zoom.current,
     );

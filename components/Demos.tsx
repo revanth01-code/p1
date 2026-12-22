@@ -107,6 +107,7 @@ export function Consult() {
               <div className="field" key={label}>
                 <label htmlFor={"field" + i}>{label}</label>
                 <select
+                  name={"sample-" + i}
                   id={"field" + i}
                   autoComplete="off"
                   aria-required={i !== 3}
@@ -152,7 +153,7 @@ export function Consult() {
                 Reset
               </button>
             </div>
-            <div role="status">
+            <div role="status" data-phase={phase}>
               {phase === "checking"
                 ? "Checking sample…"
                 : phase === "done"
