@@ -71,6 +71,10 @@ export interface ConsultationLink {
   };
 }
 export interface Order {
+  updated?: number;
+  reserved?: boolean;
+  refunded?: boolean;
+  previous?: string;
   id: string;
   created: number;
   items: OrderItem[];
@@ -82,8 +86,11 @@ export interface Order {
   consultation?: ConsultationLink;
 }
 export type OrderHistory = Order[];
-export function cartItems(lines: Record<string, number>): OrderItem[] {
-  return products
+export function cartItems(
+  lines: Record<string, number>,
+  catalogue = products,
+): OrderItem[] {
+  return catalogue
     .flatMap((p) =>
       p.sizes.map((ml, i) => {
         const id = p.slug + "-" + i;
@@ -119,7 +126,9 @@ export function totals({
     total: subtotal - discount + shipping,
   };
 }
-export function paymentStatus({ payment: p, delivery }: Order) {
+export function paymentStatus(o: Order) {
+  const { payment: p, delivery } = o;
+  if (o.refunded) return "Refunded";
   if (p.outcome === "Failed") return "Failed";
   if (delivery === "Cancelled") return "Cancelled · no charge";
   if (p.outcome !== "Success") return p.outcome;
@@ -163,19 +172,37 @@ export function makeOrder(
 }
 const storage = "alovia-demo-orders-v1";
 let memory: OrderHistory = [];
+let raw: string | null = null;
 let offline = false;
 export function readHistory(): OrderHistory {
   if (!offline)
     try {
-      const records = JSON.parse(localStorage.getItem(storage) || "[]");
+      const value = localStorage.getItem(storage);
+      if (value === raw) return memory;
+      const records = JSON.parse(value || "[]");
       if (
         !Array.isArray(records) ||
         !records.every(
           (o) =>
-            Array.isArray(o?.items) && o.payment && typeof o.id === "string",
+            Array.isArray(o?.items) &&
+            o.items.every(
+              (x: OrderItem) =>
+                typeof x?.name === "string" &&
+                Number.isFinite(x.price) &&
+                Number.isSafeInteger(x.quantity),
+            ) &&
+            Number.isInteger(o.profile) &&
+            profiles[o.profile] &&
+            typeof o.payment?.option === "string" &&
+            Number.isFinite(o.created) &&
+            typeof o.payment?.reference === "string" &&
+            Object.hasOwn(methods, o.payment.method) &&
+            outcomes.includes(o.payment.outcome) &&
+            typeof o.id === "string",
         )
       )
         throw Error();
+      raw = value;
       memory = records;
     } catch {
       offline = true;
@@ -184,13 +211,18 @@ export function readHistory(): OrderHistory {
 }
 export function saveOrder(order: Order) {
   const records = readHistory();
-  memory = [order, ...records.filter((o) => o.id !== order.id)];
+  memory = [
+    { ...order, updated: Date.now() },
+    ...records.filter((o) => o.id !== order.id),
+  ];
   if (!offline)
     try {
-      localStorage.setItem(storage, JSON.stringify(memory));
+      raw = JSON.stringify(memory);
+      localStorage.setItem(storage, raw);
     } catch {
       offline = true;
     }
+  window.dispatchEvent(new Event("alovia"));
   return !offline;
 }
 export function storageUnavailable() {

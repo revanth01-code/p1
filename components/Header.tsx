@@ -149,6 +149,7 @@ export function Header() {
       </nav>
     );
   }
+  if (path.startsWith("/admin")) return null;
   return (
     <header ref={wrap} className={shop ? "shopHead" : undefined}>
       <div className="bar">

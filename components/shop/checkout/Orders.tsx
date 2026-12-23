@@ -1,4 +1,5 @@
 "use client";
+import { useOrders, recordOrder } from "../../demo";
 import { useBag } from "../Bag";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -13,13 +14,11 @@ import {
   invoice,
   paymentStatus,
   totals,
-  readHistory,
   saveOrder,
   storageUnavailable,
   makeOrder,
   cartItems,
   type Order,
-  type OrderHistory,
 } from "./model";
 function Invoice({ order }: { order: Order }) {
   const content = invoice(order);
@@ -194,7 +193,7 @@ function HistoryView() {
   const params = useSearchParams();
   const id = params.get("id"),
     view = params.get("view");
-  const [records, setRecords] = useState<OrderHistory>(readHistory);
+  const records = useOrders();
   const [example, setExample] = useState(() =>
     makeOrder(
       {
@@ -235,7 +234,7 @@ function HistoryView() {
                 if (selected === example) setExample(next);
                 else {
                   saveOrder(next);
-                  setRecords(readHistory());
+                  recordOrder(next, next.delivery);
                 }
               }}
             />

@@ -6,6 +6,7 @@ import { ArrowRight, ArrowUpRight, Plus, Star } from "lucide-react";
 
 import Viewer from "./Viewer";
 import { add, Quantity } from "./Bag";
+import { useDemo, useOrders, stock } from "../demo";
 import { products, money, photo, type Product } from "./products";
 function revealCard(card: HTMLElement | null) {
   if (!card || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -33,6 +34,8 @@ function Rating({ p }: { p: Product }) {
   );
 }
 function Collection({ except }: { except?: Product }) {
+  const products = useDemo().items.filter((p) => !p.hidden);
+  const orders = useOrders();
   const [filter, set] = useState("All");
   return (
     <section className="wrap collection" id="collection">
@@ -40,7 +43,7 @@ function Collection({ except }: { except?: Product }) {
         <h2>{except ? "More to explore" : "Bestsellers"}</h2>
         {!except && (
           <div className="filters">
-            {["All", ...products.map((p) => p.category)].map((f) => (
+            {["All", ...new Set(products.map((p) => p.category))].map((f) => (
               <button
                 key={f}
                 aria-pressed={filter === f}
@@ -62,7 +65,14 @@ function Collection({ except }: { except?: Product }) {
           )
           .map((p) => (
             <article key={p.slug} ref={revealCard}>
-              <Link prefetch={false} href={"/shop/" + p.slug}>
+              <Link
+                prefetch={false}
+                href={
+                  p.slug.startsWith("local-")
+                    ? "/shop/preview?id=" + p.slug
+                    : "/shop/" + p.slug
+                }
+              >
                 <div className="pack" style={{ backgroundColor: p.surface }}>
                   <span>{p.type}</span>
                   <ArrowUpRight />
@@ -73,6 +83,7 @@ function Collection({ except }: { except?: Product }) {
               </Link>
               <button
                 aria-label={"Add " + p.name + " " + p.sizes[0] + " ml to cart"}
+                disabled={!stock(p, 0, orders)}
                 onClick={() => add(p, 0)}
               >
                 <Plus />
@@ -96,66 +107,78 @@ function Answers({ pairs }: { pairs: string[][] }) {
   );
 }
 export function Shop() {
-  const p = products[0];
+  const catalog = useDemo().items;
+  const p = catalog.find((x) => x.slug === products[0].slug) || products[0];
+  const archived = catalog.find((x) => x.slug === p.slug)?.hidden;
   return (
     <>
-      <section className="shopHero">
-        <div className="wrap">
-          <div className="pitch">
-            <span className="eyebrow">Personal care · Demo shop</span>
-            <h1>
-              Dewdrop
-              <br />
-              <em>Serum</em>
-            </h1>
-            <p>A water-light facial serum for a soft, dewy finish.</p>
-            <div className="actions">
-              <Link className="pill" href="/shop/dewdrop-serum">
-                Shop serum <ArrowRight size={18} />
-              </Link>
-              <Link prefetch={false} className="inline" href="#collection">
-                Shop all
-              </Link>
+      {!archived && (
+        <section className="shopHero">
+          <div className="wrap">
+            <div className="pitch">
+              <span className="eyebrow">Personal care · Demo shop</span>
+              <h1>
+                Dewdrop
+                <br />
+                <em>Serum</em>
+              </h1>
+              <p>A water-light facial serum for a soft, dewy finish.</p>
+              <div className="actions">
+                <Link className="pill" href="/shop/dewdrop-serum">
+                  Shop serum <ArrowRight size={18} />
+                </Link>
+                <Link prefetch={false} className="inline" href="#collection">
+                  Shop all
+                </Link>
+              </div>
+              <small>Sample product · 30 ml · {money(1290)}</small>
             </div>
-            <small>Sample product · 30 ml · {money(1290)}</small>
+            <Viewer product={p} mode="hero" />
           </div>
-          <Viewer product={p} mode="hero" />
-        </div>
-      </section>
+        </section>
+      )}
       <Collection />
-      <section className="craft" id="design">
-        <Viewer mode="story" product={p} />
-        <div>
-          <span className="eyebrow">01 / The glass</span>
-          <h2>Blush, in the round.</h2>
-          <p>
-            A curved shoulder catches the light as the bottle turns. The frosted
-            pink finish softens the reflection.
-          </p>
-        </div>
-        <div>
-          <span className="eyebrow">02 / The dropper</span>
-          <h2>One drop at a time.</h2>
-          <p>
-            A soft squeeze bulb sits above a polished rose gold collar. Turn the
-            bottle yourself to see the details.
-          </p>
-          <Link prefetch={false} className="inline" href="/shop/dewdrop-serum">
-            Explore in 3D <ArrowRight size={17} />
-          </Link>
-        </div>
-      </section>
+      {!archived && (
+        <section className="craft" id="design">
+          <Viewer mode="story" product={p} />
+          <div>
+            <span className="eyebrow">01 / The glass</span>
+            <h2>Blush, in the round.</h2>
+            <p>
+              A curved shoulder catches the light as the bottle turns. The
+              frosted pink finish softens the reflection.
+            </p>
+          </div>
+          <div>
+            <span className="eyebrow">02 / The dropper</span>
+            <h2>One drop at a time.</h2>
+            <p>
+              A soft squeeze bulb sits above a polished rose gold collar. Turn
+              the bottle yourself to see the details.
+            </p>
+            <Link
+              prefetch={false}
+              className="inline"
+              href="/shop/dewdrop-serum"
+            >
+              Explore in 3D <ArrowRight size={17} />
+            </Link>
+          </div>
+        </section>
+      )}
       <section className="wrap samples">
         <h2>Sample reviews</h2>
         <p>Fictional customer feedback for this demo.</p>
         <div className="items">
-          {products.map((p) => (
-            <div key={p.slug}>
-              <Rating p={p} />
-              <blockquote>“{p.review}”</blockquote>
-              {p.name}
-            </div>
-          ))}
+          {catalog
+            .filter((p) => !p.hidden && !p.slug.startsWith("local-"))
+            .map((p) => (
+              <div key={p.slug}>
+                <Rating p={p} />
+                <blockquote>“{p.review}”</blockquote>
+                {p.name}
+              </div>
+            ))}
         </div>
       </section>
       <section className="wrap questions" id="faq">
@@ -184,9 +207,12 @@ export function Shop() {
     </>
   );
 }
-export function Detail({ product: p }: { product: Product }) {
+export function Detail({ product: original }: { product: Product }) {
+  const p = useDemo().items.find((x) => x.slug === original.slug);
+  const orders = useOrders();
   const [v, choose] = useState(0),
     [n, set] = useState(1);
+  if (!p || p.hidden) return <p className="wrap">Product unavailable</p>;
   return (
     <>
       <div className="wrap">
@@ -195,7 +221,16 @@ export function Detail({ product: p }: { product: Product }) {
         </Link>
         <div className="purchase">
           <div className="studio" style={{ backgroundColor: p.surface }}>
-            <Viewer product={p} variant={v} />
+            {p.slug.startsWith("local-") ? (
+              <Image
+                width={320}
+                height={380}
+                src={photo(p, v)}
+                alt="Sample packaging"
+              />
+            ) : (
+              <Viewer product={p} variant={v} />
+            )}
           </div>
           <section>
             <span className="eyebrow">Demo product · {p.type}</span>
@@ -235,9 +270,12 @@ export function Detail({ product: p }: { product: Product }) {
                   event.currentTarget.focus({ preventScroll: true });
                   event.currentTarget.click();
                 }}
+                disabled={stock(p, v, orders) < n}
                 onClick={() => add(p, v, n)}
               >
-                Add to cart · {money(p.prices[v] * n)}
+                {stock(p, v, orders) < n
+                  ? "Insufficient stock"
+                  : "Add to cart · " + money(p.prices[v] * n)}
               </button>
             </div>
             <Answers

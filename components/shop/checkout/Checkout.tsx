@@ -1,4 +1,5 @@
 "use client";
+import { useDemo, useOrders, available, recordOrder } from "../../demo";
 import { useEffect, useRef, useState } from "react";
 import {
   Check,
@@ -122,7 +123,10 @@ function Flow() {
     [warning, warn] = useState(false);
   const lock = useRef(false);
   const { profile, express, method, option, coupon, outcome } = draft;
-  const items = cartItems(lines),
+  const previous = useRef<string | undefined>(undefined);
+  const state = useDemo();
+  const records = useOrders();
+  const items = cartItems(lines, state.items),
     basket = { profile, express, coupon, items };
   const { total } = totals(basket);
   useEffect(() => {
@@ -148,9 +152,16 @@ function Flow() {
   }
   function submit() {
     if (lock.current || !items.length) return;
+    if (!available(items)) {
+      alert("Stock or pricing changed. Review the cart before continuing.");
+      return;
+    }
     lock.current = true;
     const order = makeOrder(basket, method, option, outcome);
+    order.reserved = outcome === "Success";
+    order.previous = previous.current;
     if (!saveOrder(order)) warn(true);
+    recordOrder(order, "New order · " + method + " · " + outcome);
     setRecord(order);
     url(4, order.id);
     setStep(4);
@@ -160,15 +171,24 @@ function Flow() {
     }
   }
   function retry() {
-    if (record?.payment.outcome === "Pending" && record.delivery === "On hold")
-      saveOrder({ ...record, delivery: "Cancelled" });
+    const latest = readHistory().find((o) => o.id === record?.id);
+    if (latest?.payment.outcome === "Success") return;
+    previous.current = record?.id;
+    if (latest?.payment.outcome === "Pending" && latest.delivery === "On hold")
+      saveOrder({ ...latest, delivery: "Cancelled" });
     lock.current = false;
     update({ outcome: "Success" });
     setRecord(undefined);
     go(3);
   }
   if (step === 5 && record)
-    return <Result order={record} retry={retry} warning={warning || !local} />;
+    return (
+      <Result
+        order={records.find((x) => x.id === record.id) || record}
+        retry={retry}
+        warning={warning || !local}
+      />
+    );
   return (
     <Frame title={titles[step]} warning={warning || !local}>
       <ol className="paySteps" aria-label="Checkout progress">
