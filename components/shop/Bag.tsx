@@ -4,7 +4,8 @@ import { create } from "zustand";
 import Link from "next/link";
 import Image from "next/image";
 import { Minus, Plus, X, ShoppingBag, Trash2 } from "lucide-react";
-import { products, money, photo, type Product } from "./products";
+import { useDemo, getState, stock } from "../demo";
+import { money, photo, type Product } from "./products";
 type Lines = Record<string, number>;
 const storage = "alovia-sample-bag-v1";
 export const useBag = create<{
@@ -13,8 +14,18 @@ export const useBag = create<{
   local: boolean;
 }>(() => ({ lines: {}, dialog: null, local: true }));
 const key = (p: Product, v: number) => p.slug + "-" + v;
-function change(id: string, n: number) {
+export function change(id: string, n: number) {
   const lines = { ...useBag.getState().lines };
+  const item = getState().items.find((p) =>
+    p.sizes.some((_, i) => key(p, i) === id),
+  );
+  if (
+    n > 0 &&
+    (!item || item.hidden || n > stock(item, Number(id.split("-").pop())))
+  ) {
+    alert("This quantity is unavailable in demo stock.");
+    return;
+  }
   if (n > 0) lines[id] = n;
   else delete lines[id];
   useBag.setState({ lines });
@@ -61,8 +72,9 @@ export function CartButton() {
     </button>
   );
 }
-function Contents({ checkout = false }) {
+export function Contents({ checkout = false }) {
   const { lines, dialog, local } = useBag();
+  const products = useDemo().items;
   const total = products.reduce(
     (sum, p) =>
       sum +
@@ -87,7 +99,11 @@ function Contents({ checkout = false }) {
           <div>
             <Link
               prefetch={false}
-              href={"/shop/" + p.slug}
+              href={
+                p.slug.startsWith("local-")
+                  ? "/shop/preview?id=" + p.slug
+                  : "/shop/" + p.slug
+              }
               onClick={() => dialog?.close()}
             >
               {p.name}
@@ -154,20 +170,30 @@ function Contents({ checkout = false }) {
 export function Drawer() {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    const lines: Lines = {};
-    try {
-      const saved = JSON.parse(localStorage.getItem(storage) || "{}");
-      for (const p of products)
-        p.sizes.forEach((_, v) => {
-          const id = key(p, v),
-            n = saved?.[id];
-          if (Number.isSafeInteger(n) && n > 0 && n < 1e9) lines[id] = n;
-        });
-    } catch {
-      useBag.setState({ local: false });
+    function sync() {
+      const lines: Lines = {};
+      try {
+        const saved = JSON.parse(localStorage.getItem(storage) || "{}");
+        for (const p of getState().items)
+          p.sizes.forEach((_, v) => {
+            const id = key(p, v),
+              n = saved?.[id];
+            if (Number.isSafeInteger(n) && n > 0 && n < 1e9) lines[id] = n;
+          });
+      } catch {
+        useBag.setState({ local: false });
+      }
+      useBag.setState({ dialog: ref.current, lines });
     }
-    useBag.setState({ dialog: ref.current, lines });
-    return () => useBag.setState({ dialog: null });
+    sync();
+    function refresh(e: StorageEvent) {
+      if (!e.key || e.key === storage) sync();
+    }
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener("storage", refresh);
+      useBag.setState({ dialog: null });
+    };
   }, []);
   return (
     <dialog
@@ -187,21 +213,16 @@ export function Drawer() {
         </div>
         <p>Demo products and prices only. No payment or delivery.</p>
         <Contents />
+        <br />
+        <Link
+          prefetch={false}
+          href="/shop/orders"
+          className="inline"
+          onClick={() => ref.current?.close()}
+        >
+          Order history
+        </Link>
       </div>
     </dialog>
-  );
-}
-export function Checkout() {
-  const ready = useBag((state) => !!state.dialog);
-  return (
-    <div className="checkout">
-      <span className="eyebrow">Store demo</span>
-      <h1>Checkout preview</h1>
-      <p>
-        Review your sample order. This is the last step. No personal details,
-        payment or order will be submitted.
-      </p>
-      <div className="checkoutReserve">{ready && <Contents checkout />}</div>
-    </div>
   );
 }

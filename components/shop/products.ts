@@ -49,4 +49,10 @@ export const products = [
 export type Product = (typeof products)[number];
 export const money = (value: number) => "₹" + value.toLocaleString("en-IN");
 export const photo = (p: Product, v = 0, i = 0) =>
-  "/shop/" + p.slug + "-" + v + "-" + i + ".webp";
+  "/shop/" +
+  (p.slug.startsWith("local-") ? "dewdrop-serum" : p.slug) +
+  "-" +
+  v +
+  "-" +
+  i +
+  ".webp";

@@ -74,6 +74,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 </Link>
               </div>
             </div>
+            <Link prefetch={false} href="/admin">
+              Company dashboard · Demo access
+            </Link>
             <small>
               Alovia Healthcare · Independent redesign demo · No bookings or
               payments · AI illustrations depict fictional people and settings.

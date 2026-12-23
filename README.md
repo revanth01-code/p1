@@ -1,59 +1,125 @@
-# Alovia Healthcare · Independent frontend demonstration
+# Alovia · Healthcare and interactive commerce
 
-A responsive redesign study based on the service hierarchy of [Alovia Healthcare](https://www.aloviahc.com/). This independent project is unaffiliated with the official site. Its 44 static routes cover six service families, 30 treatment topics, the weight management rationale, general information and sample interfaces.
+![Next.js 16.5.3](https://img.shields.io/badge/Next.js-16.5.3-222222)
+![React 19.2.4](https://img.shields.io/badge/React-19.2.4-136987)
+![TypeScript 5.9.3](https://img.shields.io/badge/TypeScript-5.9.3-3178C6)
 
-**Demo status** — Manual deployment is pending. No hosted URL has been verified.
+[Live demo](https://p1-gamma-nine.vercel.app/) · [Original reference](https://www.aloviahc.com/) · [Guided walkthrough](docs/DEMO-GUIDE.md) · [All 64 routes](docs/ROUTES.md)
 
-![Desktop view of the independent demo](docs/desktop.webp)
+Alovia is an independent **frontend prototype** for exploring healthcare services, inspecting sample products in 3D and following a simulated purchase or consultation into a company dashboard. A visitor can place an order in one tab and watch its delivery status change when a demo administrator updates it in another.
 
-[Mobile layout](docs/phone.webp) · [Treatment discovery](docs/directory.webp) · [Interactive model](docs/detail0.webp)
+The redesign restores a healthcare-first directory after an early retail concept obscured treatment discovery. A separate fictional shop demonstrates commerce, checkout and fulfilment. The staff workspace brings these flows together using records in the same browser.
 
-## Explore the site
+**Use fictional data only.** The application has no backend REST endpoints, database, secure login, real appointments or payment processing. The consent selector is a UI demonstration with no medical or legal effect. This independent project is unaffiliated with the reference site.
 
-- Start at the homepage and follow Explore treatments to browse Slimming, Skin, Hair, Laser, Ayurveda and Physiotherapy. Use the eye buttons to preview a category or its title to open the full page.
-- Choose Explore in 3D for simplified skin, scalp, handpiece and knee illustrations. Drag horizontally or use rotation buttons. Use the magnifiers to zoom, the centre control to reset and the plus marker to identify a landmark. The knee bends as the scene crosses the viewport.
-- Follow a treatment's consultation link to preselect a service. Only sample choices are accepted. Consultation, review and payment interfaces have no backend, persistent records, live bookings or financial processing.
+![Alovia healthcare homepage](docs/desktop.webp)
 
-## Architecture
+## Contents
 
-Next.js 16 App Router, React 19 and TypeScript produce a static export using webpack. The page registry lives in `components/routes.json`. Page composition and styling live under `app/`. Icons come from Lucide. All photos are local AI illustrations of fictional settings and people.
+[Explore](#explore) · [Run locally](#run-locally) · [Technology](#technology) · [Verification](#verification) · [Documentation](#documentation) · [Limitations](#limitations)
 
-GSAP ScrollTrigger maps native scroll to the hero, masks, layered introduction, active service, camera and lighting. Desktop previews use CSS sticky positioning. Smaller screens expose descriptions beside the service links. Motion handles button feedback. React View Transitions provide progressive enhancement for supported browsers.
+## Explore
 
-Three.js and React Three Fiber load near the viewer. On-demand rendering, capped pixel density and viewport observation limit work. Static model renders support reduced motion, data saving, low reported device memory and unavailable WebGL. The educational geometry is simplified and the handpiece is generic.
+Links below use the supplied deployment. All paths were verified against the local static export. External checks timed out during the documentation review.
 
-## Local setup
+| Area               | Open a page                                                                                                                                                                                                                                                                                                                                                                             |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Healthcare         | [Home](https://p1-gamma-nine.vercel.app/) · [About](https://p1-gamma-nine.vercel.app/about) · [Consultation and consent](https://p1-gamma-nine.vercel.app/#consult)                                                                                                                                                                                                                     |
+| Services           | [Slimming](https://p1-gamma-nine.vercel.app/services/slimming) · [Skin](https://p1-gamma-nine.vercel.app/services/skin) · [Hair](https://p1-gamma-nine.vercel.app/services/hair) · [Laser](https://p1-gamma-nine.vercel.app/services/laser) · [Ayurveda](https://p1-gamma-nine.vercel.app/services/ayurveda) · [Physiotherapy](https://p1-gamma-nine.vercel.app/services/physiotherapy) |
+| Commerce           | [Storefront](https://p1-gamma-nine.vercel.app/shop) · [Dewdrop Serum](https://p1-gamma-nine.vercel.app/shop/dewdrop-serum) · [Silk Oil](https://p1-gamma-nine.vercel.app/shop/silk-oil) · [Dusk Milk](https://p1-gamma-nine.vercel.app/shop/dusk-milk)                                                                                                                                  |
+| Purchasing         | [Checkout](https://p1-gamma-nine.vercel.app/shop/checkout) · [History](https://p1-gamma-nine.vercel.app/shop/orders) · [Tracking](https://p1-gamma-nine.vercel.app/shop/orders?view=tracking)                                                                                                                                                                                           |
+| Staff              | [Demo access](https://p1-gamma-nine.vercel.app/admin) · [Overview](https://p1-gamma-nine.vercel.app/admin/overview) · [Orders](https://p1-gamma-nine.vercel.app/admin/orders) · [Payments](https://p1-gamma-nine.vercel.app/admin/payments)                                                                                                                                             |
+| Care operations    | [Consultations](https://p1-gamma-nine.vercel.app/admin/consultations) · [Calendar](https://p1-gamma-nine.vercel.app/admin/calendar) · [Consent](https://p1-gamma-nine.vercel.app/admin/consent) · [Customers](https://p1-gamma-nine.vercel.app/admin/customers)                                                                                                                         |
+| Company operations | [Products](https://p1-gamma-nine.vercel.app/admin/products) · [Inventory](https://p1-gamma-nine.vercel.app/admin/inventory) · [Reports](https://p1-gamma-nine.vercel.app/admin/reports) · [Activity](https://p1-gamma-nine.vercel.app/admin/activity) · [Settings](https://p1-gamma-nine.vercel.app/admin/settings)                                                                     |
 
-Use Node.js 24 LTS and npm for a fresh checkout. No environment variables or services are required. The lockfile pins dependencies.
+For a quick demonstration, add a product, complete checkout with **Success**, then open demo access in a second tab. Choose **Administrator** and select **Browser only** in Orders. Advance the order and return to customer tracking. The default combined view also includes read-only SEED examples.
+
+| Interactive packaging                                 | Company overview                                     |
+| ----------------------------------------------------- | ---------------------------------------------------- |
+| ![Serum viewer and options](docs/images/product.webp) | ![Dashboard with seeded orders](docs/admin-1440.png) |
+
+## Run locally
+
+Use a modern Node.js installation with npm. Next declares Node ≥20.9.0. The repository has no project-wide engines or packageManager pin. Previous setup guidance used Node 24 LTS. This review used Node 26.15.1, npm 11.10.1 and Git 2.53.0 for Windows. Use npm with lockfile v3 support.
+
+If GitHub requires access, sign in with an account that has repository permission using your Git credential manager or authorized SSH setup. Never embed credentials in clone URLs. Check out a revision containing the administration module. The default branch may differ from the reviewed snapshot.
 
 ```sh
+git clone https://github.com/revanth01-code/p1.git alovia-shop
+cd alovia-shop
+git switch feature/admin-dashboard
 npm ci
-npm run dev -- -p 3077
+npm run dev -- -p 3088
 ```
 
-Open [localhost](http://127.0.0.1:3077/). Development uses loopback. No production server is required.
+The branch command assumes the remote feature branch still exists. For the exact reviewed application tree, use `git switch --detach ab49cda` after fetching that commit. The documentation branch is local until published.
 
-## Build and test
+Open [home](http://127.0.0.1:3088/), [shop](http://127.0.0.1:3088/shop) or [demo access](http://127.0.0.1:3088/admin). No application environment variables are required. In Windows PowerShell, use npm.cmd and npx.cmd if execution policy blocks the script shims.
+
+### Production export and preview
+
+Stop the development server before rebuilding. These commands create and serve the static export locally.
+
+```sh
+npm run build
+node scripts/preview-export.mjs 3092
+```
+
+Open [the local export](http://127.0.0.1:3092/) or [its dashboard](http://127.0.0.1:3092/admin). Restart the preview after each rebuild. The start script runs development mode. Use the preview script to inspect the production files.
+
+## Technology
+
+Versions below match the direct pins in both manifests. Groups reflect how the project uses each package. Most tooling is listed under dependencies, with axe-core under devDependencies.
+
+| Application layer   | Packages and browser features                                                                                    |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Pages and rendering | Next.js 16.5.3 App Router, React and React DOM 19.2.4, TypeScript 5.9.3, webpack static export                   |
+| Graphics            | Three.js 0.180.0 and React Three Fiber 9.6.1 for clinical and product scenes                                     |
+| Interactions        | GSAP 3.15.0 including ScrollTrigger, Motion 12.42.2, native view transitions, CSS and Web Animations             |
+| Interface and state | Lucide React 1.24.0, Geist font, custom CSS, SVG and CSS charts, Zustand 5.0.13, localStorage and sessionStorage |
+
+| Development and delivery                                 | Role                                                                        |
+| -------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Playwright Test 1.62.1 and axe-core 4.11.4               | Browser regressions and selected accessibility checks                       |
+| ESLint 9.39.4, eslint-config-next 16.5.3, Prettier 3.9.5 | Static checks and formatting                                                |
+| sharp 0.35.6                                             | Image processing and optimized documentation captures                       |
+| Type definitions                                         | @types/node 22.20.1, @types/react 19.2.18, @types/react-dom 19.2.5          |
+| Git, GitHub, npm and Vercel                              | Source history, repository hosting, locked installation and static delivery |
+
+Codex assisted implementation and documentation. Context7 supplied reference material, including React subscription guidance. Playwright MCP supported browser inspection. The automated suite uses the project’s Playwright runner. A 21st.dev search explored interface references. Design engineering, React performance and interface review skills informed the dashboard review. The historical audit records Higgsfield as available for consideration with credit constraints. No successful Higgsfield generation is asserted. These development aids are outside the application runtime.
+
+## Verification
+
+After a production build, install the test browser once and run the checks.
 
 ```sh
 npx playwright install chromium
-npm run build
 npm run typecheck
 npm run lint
 npm test
+npm audit
 ```
 
-Install the browser once. Rebuild before testing changed source. Playwright serves the contents of `out/` through its local request handler and rejects external origins and methods other than GET and HEAD. Tests exercise direct loads and reloads, asset decoding, responsive widths, navigation, keyboard and touch interactions, sample forms, scene reversal, zoom, labels, WebGL fallback and selected axe-core rules. Screenshots and JSON evidence are written to `screenshots/clinical/` and excluded from Git.
+**35 tests passed in one local regression run** against the combined application at ab49cda. TypeScript, lint and the production export passed. The advisory request failed, so the vulnerability count is unknown. Local profiling recorded a desktop home request reduction from 57 to 22 in the commerce optimization phase. A separate dashboard review measured a 300 ms desktop median to its first visible metric. See the measurement conditions before comparing results.
 
-## Manual preview deployment
+## Documentation
 
-1. Use a new, isolated project. Keep the original website and its domains separate. Confirm the project has access protection before sharing any preview. A first Git import can publish the default branch to a production URL.
-2. For [Vercel static hosting](https://vercel.com/docs/project-configuration/vercel-json), use the repository root, Other framework preset, Node 24.x, `npm ci`, build command `npm run build` and output directory `out`. The included configuration enables extensionless HTML paths and sends noindex headers. The postbuild script makes Next route segment filenames portable.
-3. For a manual CLI preview, authenticate with `vercel login`, link only the intended demo project with `vercel link`, confirm [deployment protection](https://vercel.com/docs/deployment-protection), then run `vercel deploy` without production flags. Future Git previews should use a branch distinct from the configured production branch.
-4. Check deep links and reloads for all paths in the route registry. Test navigation, images, scroll reversal, model controls, reduced motion, sample validation and browser errors on the hosted origin. Verify no live form submissions. Record the verified preview address here only after release.
+| Guide                                                           | Contents                                                            |
+| --------------------------------------------------------------- | ------------------------------------------------------------------- |
+| [Features](docs/FEATURES.md)                                    | Clinical models, store, payment options, administration and reports |
+| [Routes](docs/ROUTES.md)                                        | All generated paths, data sources and query states                  |
+| [Demo guide and screenshots](docs/DEMO-GUIDE.md)                | Same-browser order and consultation walkthroughs                    |
+| [Architecture](docs/ARCHITECTURE.md)                            | Diagrams, repository map, synchronization and roadmap               |
+| [Data models](docs/DATA-MODELS.md)                              | Schema, identity, stock, consent, order lifecycle and recovery      |
+| [Implemented interfaces](docs/API.md)                           | Server and original-site evidence, browser functions and examples   |
+| [Proposed REST specification](docs/FUTURE-API-SPECIFICATION.md) | Future contracts only. No implemented endpoints.                    |
+| [Performance](docs/PERFORMANCE.md)                              | Local comparisons, tradeoffs and missing field data                 |
+| [Testing](docs/TESTING.md)                                      | Reproduction steps and scope of the evidence                        |
+| [Challenges](docs/CHALLENGES.md)                                | Historical constraints, fixes and unresolved causes                 |
+| [Deployment](docs/DEPLOYMENT.md)                                | Branch history, Vercel settings and release verification            |
+| [Payment phase report](docs/payment-simulation.md)              | Historical checkout design and benchmark                            |
+| [Administration phase report](docs/admin-report.md)             | Historical integration and verification results                     |
 
-For another static host, serve the **contents** of `out/` over HTTPS with clean HTML paths. Preserve `_next/` and the generated route data files. A catch-all homepage rewrite will break deep links.
+## Limitations
 
-## Scope and approvals
-
-Some historical descriptions, policies and contact details are incomplete. The brand mark is a provisional interpretation. The imagery and models do not document Alovia staff, premises, equipment or expected treatment results. This project provides no medical advice. Keep previews restricted until brand rights, content, imagery and clinical language have been reviewed. Noindex is a search preference. It does not restrict access.
+Browser records are editable and can disappear when site data is cleared. Other origins, devices and browser profiles do not share them. Concurrent changes can conflict. The role chooser is a preview. Never enter private, clinical or financial information. Original content recovery was incomplete, and illustrative policies, products, people and services require independent review. The [future architecture](docs/ARCHITECTURE.md#proposed-future-architecture) describes the engineering work needed before considering real operations.

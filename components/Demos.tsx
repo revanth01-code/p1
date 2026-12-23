@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 
-import { services } from "./catalog";
+import { request, day, unavailable } from "./demo";
+import { services, childrenOf } from "./catalog";
 const options = [
   "Slimming",
   "Skin",
@@ -14,7 +15,7 @@ const options = [
 const sample = ["Sample Visitor", "0000000000", "", ""];
 const labels = ["Name", "Contact number", "Service type", "Message (optional)"];
 const choices = [
-  [sample[0]],
+  [sample[0], "Mira Sample", "Aarav Example"],
   ["0000000000", "000 (invalid sample)"],
   options,
   [
@@ -55,19 +56,38 @@ export function Consult() {
       window.removeEventListener("hashchange", init);
     };
   }, []);
+  const [choice, consent] = useState(""),
+    [slot, schedule] = useState(""),
+    [treatment, pick] = useState(""),
+    [receipt, show] = useState("");
+  const service = services.find((s) => s.label === values[2]);
+  const list = service ? childrenOf(service).map((p) => p.label) : [];
   const errors = [
-    values[0] !== sample[0],
+    !choices[0].includes(values[0]),
     values[1] !== sample[1],
     !options.includes(values[2]),
     false,
   ];
-  function submit() {
+  function submit(now: number) {
     check(true);
     const i = errors.indexOf(true);
     if (i >= 0) {
       document.getElementById("field" + i)?.focus();
       return;
     }
+    if (slot && Date.parse(slot) <= now) {
+      alert("Choose a future time");
+      return;
+    }
+    show(
+      request(
+        values[2],
+        list.includes(treatment) ? treatment : values[2] + " overview",
+        slot || day(new Date(now + 86400000)) + "T10:00",
+        choice,
+        [2, 0, 1][choices[0].indexOf(values[0])],
+      ),
+    );
     status("checking");
     timer.current = window.setTimeout(() => status("done"), 700);
   }
@@ -129,17 +149,61 @@ export function Consult() {
               )}
             </div>
           ))}
+          <div className="field">
+            <label>
+              Treatment preview
+              <select
+                value={list.includes(treatment) ? treatment : ""}
+                onChange={(e) => pick(e.target.value)}
+              >
+                <option value="">Service overview</option>
+                {list.map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div className="field">
+            <label>
+              Preferred time (defaults to tomorrow at 10 am)
+              <input
+                style={{ width: "100%", padding: 10 }}
+                type="datetime-local"
+                value={slot}
+                onChange={(e) => schedule(e.target.value)}
+              />
+            </label>
+          </div>
+          <div className="field">
+            <label>
+              Sample consent v1.0 · No medical validity
+              <select value={choice} onChange={(e) => consent(e.target.value)}>
+                <option value="">Skip sample consent</option>
+                <option>Accepted</option>
+                <option>Rejected</option>
+              </select>
+            </label>
+            <small>
+              Fictional selections stay in this browser for the company demo.
+            </small>
+          </div>
           <div className="actions">
             <button
               className="pill"
               disabled={phase === "checking"}
-              onClick={submit}
+              onClick={() => {
+                if (phase !== "done") submit(Date.now());
+              }}
+              aria-disabled={phase === "done"}
             >
               Preview consultation <ArrowRight size={17} />
             </button>
             <button
               onClick={() => {
                 window.clearTimeout(timer.current);
+                consent("");
+                schedule("");
+                pick("");
                 set(["", "", "", ""]);
                 check(false);
                 status("idle");
@@ -152,7 +216,9 @@ export function Consult() {
             {phase === "checking"
               ? "Checking sample…"
               : phase === "done"
-                ? "Demo complete. Nothing was sent. No appointment was booked."
+                ? "Demo complete. Nothing was sent. No appointment was booked. " +
+                  receipt +
+                  (unavailable() ? " Storage unavailable." : "")
                 : ""}
           </div>
         </div>
