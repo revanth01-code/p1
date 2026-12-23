@@ -8,7 +8,7 @@
 
 Orders and payments share customer tracking, transaction references, attempts, status transitions and sample invoices. Pending approval checks catalogue availability. Eligible payments can be refunded. Checkout reserves inventory, and cancellation releases it. Existing interactive models and public assets are unchanged. A query-based preview serves browser-created products without rebuilding routes.
 
-All six care categories use the public sample request form. A visit contains its preferred slot, current scheduling state and coordinator. Daily, weekly and monthly views use that same visit. Consent decisions and withdrawals are separate events. Customer profiles combine activity by fixed fictional profile. See [storage and inventory rules](../README.md#browser-data-and-inventory).
+All six care categories use the public sample request form. A visit contains its preferred slot, current scheduling state and coordinator. Daily, weekly and monthly views use that same visit. Consent decisions and withdrawals are separate events. Customer profiles combine activity by fixed fictional profile. See [storage and inventory rules](DATA-MODELS.md).
 
 ## Audit and resolution
 
