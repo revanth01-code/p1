@@ -1,0 +1,28 @@
+export const modules = [
+  "overview",
+  "orders",
+  "payments",
+  "products",
+  "inventory",
+  "consultations",
+  "calendar",
+  "consent",
+  "customers",
+  "reports",
+  "activity",
+  "settings",
+];
+export const names = [
+  "Overview",
+  "Orders",
+  "Payments",
+  "Products",
+  "Inventory",
+  "Consultations",
+  "Calendar",
+  "Consent",
+  "Customers",
+  "Reports",
+  "Activity",
+  "Settings",
+];
